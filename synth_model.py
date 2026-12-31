@@ -19,10 +19,19 @@
 4. 趋势判断:本卦→变卦的极性变化看走向,互卦看过程;
 5. 结论生成:按问题类别给行动/避忌,老道士口吻收尾,不下绝对断语。
 """
-import re
+import json, re
+from pathlib import Path
 
 MODEL_NAME = "启迪者本地综合模型 v2 可进化版(自研小模型·离线)"
-MODEL_VERSION = "2.0"
+MODEL_VERSION = "2.1"  # T-012.14:40条公开案例校准+问法表达+案例类比
+
+def _load_cases() -> list:
+    try:
+        d = json.loads((Path(__file__).parent / "data/cases.json").read_text(encoding="utf-8"))
+        return d.get("cases", [])
+    except Exception:
+        return []
+CASES = _load_cases()
 
 # 可进化权重(T-019):默认值即 v1 标定值;反馈只小步调整这些权重,
 # 不改起卦内核、不改卦。上下限与步长在 evolve.py 中约束。
@@ -51,8 +60,14 @@ _NEG = {"凶": -1.6, "厉": -0.9, "厲": -0.9, "咎": -0.9, "悔": -0.7,
 _BAIHUA_POS = ["宜", "顺", "进", "盛", "通", "成", "得", "喜", "安", "信"]
 _BAIHUA_NEG = ["防", "慎", "阻", "衰", "险", "难", "退", "守", "勿", "止", "困", "滞"]
 
-_RELATION_WEIGHT = {"用生体": 2.0, "比和": 1.5, "体克用": 1.0,
-                    "体生用": -1.0, "用克体": -2.0}
+# T-012.14 案例校准(40例,古籍20+现代13+教学7;样本小,只作方向校准非准确率):
+# 用克体10例均值-0.4多凶/先阻,维持强负;比和3例+0.5维持正;体克用5例-0.1
+# 多为迟成而非直吉,1.0->0.6;体生用2例偏正(互变生体),-1.0->-0.6 软化;
+# 用生体仅1例先成后阻,2.0->1.6 防单例过乐观。
+_RELATION_WEIGHT = {"用生体": 1.6, "比和": 1.5, "体克用": 0.6,
+                    "体生用": -0.6, "用克体": -2.0}
+# 动爻位案例均值:四/五/六爻偏负(-0.29/-0.25/-0.38),作小幅阶段修正
+_STAGE_ADJ = {1: 0.0, 2: 0.1, 3: 0.0, 4: -0.2, 5: -0.2, 6: -0.3}
 _RELATION_TALK = {
     "用生体": "外事生扶自身,助力在外,顺势借力",
     "比和": "体用同气,内外相合,事多顺遂",
@@ -80,7 +95,36 @@ _ADVICE = {
              "宜改期或备好备选方案", "忌行程排太满,留出机动"),
     "综合": ("顺势而为,先做最确定的一步", "忌多线齐推,先抓主要矛盾",
              "先守后动,把不确定因素逐个排除", "忌在情绪上头时做决定"),
+    "寻物": ("按最后出现的地点逆序排查,先问经手人", "忌一上来就认定丢了,先查包袋夹层",
+             "扩大范围找并挂失/报警备案", "忌只凭卦象方位找,实物排查优先"),
+    "决策": ("选可逆的那条路先试,设止损点", "忌把决定拖成被动接受",
+             "信息不足先补关键一项再定", "忌二选一时只看好处不看代价"),
 }
+# 问法识别与表达(T-012.14 案例 question_type 分布训练)
+def _question_type(q: str) -> str:
+    if any(k in q for k in ("丢", "寻", "找不", "不见", "在哪")): return "寻物方位"
+    if any(k in q for k in ("还是", "或者", "二选", "选哪")): return "二选一"
+    if any(k in q for k in ("何时", "什么时候", "多久", "几月", "哪天")): return "何时"
+    if any(k in q for k in ("能", "会", "是否", "可否", "成吗", "顺利吗")): return "成不成"
+    return "吉凶"
+_QTYPE_TALK = {
+    "成不成": "问成败者,卦象只给倾向:偏顺可推进,胶着看应对,偏阻宜缓。",
+    "何时": "问应期者,动爻位只表阶段远近,不报具体日期;以现实节点为准。",
+    "二选一": "二选一之问,两卦合看哪边阻力小、代价可承受,不替您拍板。",
+    "寻物方位": "寻物之问,方位只作排查顺序参考,先实地逆序查找。",
+    "吉凶": "问吉凶者,吉中防阻、凶中寻转机,看变卦走向定进退。",
+}
+def _case_analogy(category: str, relation: str, hexagrams: tuple, score: float = 0.0):
+    """从案例库挑一条最相近作类比(同类别/同体用/同卦/倾向同向),只作类比。"""
+    tend = {"吉": 1, "先阻后成": 0.5, "平": 0, "先成后阻": -0.5, "凶": -1}
+    best, best_s = None, 0
+    for c in CASES:
+        s = (2 if c.get("category") == category else 0) \
+            + (2 if relation and c.get("ti_yong_relation") == relation else 0) \
+            + (3 if any(h and h in c.get("hexagram", "") for h in hexagrams) else 0) \
+            + (1 if score * tend.get(c.get("outcome_tendency"), 0) > 0 else 0)
+        if s > best_s: best, best_s = c, s
+    return best if best_s >= 2 else None
 # 就问题本身的直接答复(按档位,不下绝对断语)
 _ANSWER = {
     "偏顺": "就您问的这件事,卦象偏顺,方向可走",
@@ -177,7 +221,9 @@ def synthesize_local(fact: dict, weights: dict = None) -> dict:
         "局面相对稳定" if moving_n == 0 else "有一处关键变动,盯住它")
     stage = _STAGE.get((plum.get("moving") or [3])[0], "")
 
-    score = round(max(-10.0, min(10.0, coin_score + plum_score)), 2)
+    plum_moving = (plum.get("moving") or [3])[0]
+    score = round(max(-10.0, min(10.0, coin_score + plum_score
+                                 + _STAGE_ADJ.get(plum_moving, 0.0))), 2)
     band = _band(score)
     good_advice, good_caution, guard_advice, guard_caution = _ADVICE.get(
         category, _ADVICE["综合"])
@@ -192,19 +238,28 @@ def synthesize_local(fact: dict, weights: dict = None) -> dict:
                if shared else ",上下卦各异")
             + (",两线极性同向" if same_dir else ",两线一顺一阻,须合看"))
     asked = f"您问的是「{question}」。" if question else ""
+    qtype = _question_type(question)
+    case = _case_analogy(category, rel, (coin["hexagram"], plum["hexagram"]), score)
+    case_talk = (f"案例类比:{case['source_type']}「{case['title']}」"
+                 f"({case['hexagram']},{case['outcome_tendency']}),"
+                 f"{case['judgment_points']}——只作类比,不是同断。\n" if case else "")
     text = (
-        f"【就您所问】{asked}{_ANSWER[band]}。\n"
+        f"【就您所问】{asked}{_ANSWER[band]}。{_QTYPE_TALK[qtype]}\n"
         f"【两卦异同】{diff}。周易主辞取「{primary['label'] if primary else '—'}」;"
         f"梅花体用为{rel},{_RELATION_TALK.get(rel, '')}。\n"
         f"【综合判断】合看两卦,此事属「{band}」(综合指数{score:+.1f}/10,两卦一致度{agreement})。"
         f"{trend}{volatility};梅花动爻在第{(plum.get('moving') or ['—'])[0]}爻,{stage}。\n"
+        f"{case_talk}"
         f"【最后结论】针对您问的{category}之事——行动建议:{advice};避忌:{caution}。"
         f"老道士只把两卦合起来说清,路还得您自己走;此为娱乐参考,不作决策依据。")
     return {"status": "ok", "model": MODEL_NAME, "model_version": MODEL_VERSION,
             "source": "local", "text": text, "message": None,
             "score": score, "band": band, "agreement": agreement,
             "category": category, "evidence": evidence, "advice": advice,
-            "caution": caution, "question": question,
+            "caution": caution, "question": question, "question_type": qtype,
+            "case_ref": ({"id": case["id"], "title": case["title"],
+                          "source_type": case["source_type"],
+                          "source_url": case["source_url"]} if case else None),
             "weights_used": w,
             "features": {"coin_score": round(coin_score, 3),
                          "plum_score": round(plum_score, 3),
