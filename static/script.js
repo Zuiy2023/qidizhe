@@ -1,0 +1,194 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c =>
+  ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const OPENING = "这位客官，尘世纷扰，您是否对前路满心疑惑？我这双阅尽沧桑的眼，能看穿表象，为您揭开命运的神秘面纱。我，以天地为卦，以阴阳为墨，解你心中迷茫，且看这命运罗盘如何转动。";
+const ASK = "请说出您心中疑惑";
+const countChars = q => [...q].filter(c => /[\p{L}\p{N}]/u.test(c)).length;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let openingDone = false;
+async function openScene() {
+  if (openingDone || !$("panel").hidden) return;
+  openingDone = true;
+  $("hint").hidden = true;
+  $("bubble").hidden = false;
+  $("taoist").classList.add("speaking");
+  const o = $("opening"); o.textContent = "";
+  for (const ch of OPENING) { o.textContent += ch; await sleep(28); }
+  $("taoist").classList.remove("speaking");
+  $("ask").textContent = ASK;
+  $("panel").hidden = false;
+  $("panel").scrollIntoView({behavior: "smooth", block: "nearest"});
+  $("question").focus();
+}
+$("taoist").addEventListener("click", openScene);
+// #taoist 为透明 <button>,Enter/空格由浏览器原生触发 click,键盘可达
+$("question").addEventListener("input", e => {
+  $("charMeta").textContent = `字数参与梅花起卦:共 ${countChars(e.target.value)} 字(只计汉字与字母数字)`;
+});
+$("question").addEventListener("keydown", e => { if (e.key === "Enter") cast(); });
+$("castBtn").addEventListener("click", cast);
+$("againBtn").addEventListener("click", () => {
+  $("stage").innerHTML = ""; $("result").innerHTML = "";
+  $("question").value = ""; $("charMeta").textContent = "字数参与梅花起卦:共 0 字(只计汉字与字母数字)";
+  $("againBtn").hidden = true; $("panel").hidden = false;
+  $("coinStage").hidden = true; $("coins").innerHTML = ""; $("yaoBuild").innerHTML = "";
+  $("hexNav").hidden = true;
+  ["navCoin", "navMain", "navAux"].forEach(id => $(id).setAttribute("aria-expanded", "false"));
+  $("scene").scrollIntoView({behavior: "smooth"}); $("question").focus();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+// 开元通宝:方孔圆钱,字面四字环孔(上开下元右通左宝),背面素背带月纹,可辨正反
+function coinHtml(face) {  // face: "阳"=背面,"阴"=字面(与后端 throws 一致)
+  return face === "阳"
+    ? `<span class="coin coin-back" role="img" aria-label="开元通宝背面"><i class="coin-hole"></i><i class="coin-moon"></i></span>`
+    : `<span class="coin coin-face" role="img" aria-label="开元通宝字面"><b class="k-top">开</b><b class="k-right">通</b><b class="k-bottom">元</b><b class="k-left">宝</b><i class="coin-hole"></i></span>`;
+}
+function miniYaoHtml(lines, moving) {
+  return [...lines].map((b, i) => ({b, i})).reverse().map(({b, i}) =>
+    `<span class="mini-row${moving.includes(i) ? " moving" : ""}">${b === "1" ? "<i></i>" : "<i></i><i></i>"}</span>`).join("");
+}
+// 第二/三/四页默认隐藏,点古币/主卦/辅卦展开,再点收起
+function togglePage(pageId, btnId) {
+  const page = $(pageId), btn = $(btnId);
+  if (!page) return;
+  page.hidden = !page.hidden;
+  btn.setAttribute("aria-expanded", String(!page.hidden));
+  if (!page.hidden) page.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("navCoin").addEventListener("click", () => togglePage("pageThrow", "navCoin"));
+$("navMain").addEventListener("click", () => togglePage("pageZhouyi", "navMain"));
+$("navAux").addEventListener("click", () => togglePage("pageMeihua", "navAux"));
+
+function yaoHtml(lines, moving) {
+  return [...lines].map((b, i) => ({b, i})).reverse().map(({b, i}) =>
+    `<div class="yao-row${moving.includes(i) ? " moving" : ""}"><span class="yao-bars">${
+      b === "1" ? "<i></i>" : "<i></i><i></i>"}</span><span class="yao-mark">${
+      moving.includes(i) ? "○动" : ""}</span></div>`).join("");
+}
+function hexCard(title, d, extra) {
+  const h = d.hexagram;
+  let html = `<div class="card"><h2>${title}</h2><h3>第${h.number}卦 ${esc(h.name)}卦</h3>
+    <div class="yao">${yaoHtml(h.lines, d.moving)}</div>
+    <p>上卦${esc(h.upper)} · 下卦${esc(h.lower)}</p>
+    <p><b>卦辞:</b>${esc(h.judgment)}<br><span class="simp">${esc(d.judgment_simplified)}</span></p>
+    <p><b>白话:</b>${esc(d.baihua)}</p>`;
+  if (d.moving_texts.length)
+    html += d.moving_texts.map(m =>
+      `<p><b>动爻 ${esc(m.label)}:</b>${esc(m.text)}<br><span class="simp">${esc(m.text_simplified)}</span></p>`).join("");
+  if (d.changed) html += `<p><b>变卦:</b>第${d.changed.number}卦 ${esc(d.changed.name)}卦 —— ${esc(d.changed.judgment)}</p>`;
+  html += `<p><b>互卦:</b>第${d.mutual.number}卦 ${esc(d.mutual.name)}卦</p>${extra || ""}</div>`;
+  return html;
+}
+
+async function cast() {
+  const q = $("question").value.trim();
+  if (!q || countChars(q) === 0) { $("charMeta").textContent = "请先说出您心中疑惑(至少一个汉字或字母数字)"; return; }
+  $("castBtn").disabled = true;
+  $("stage").innerHTML = ""; $("result").innerHTML = ""; $("againBtn").hidden = true;
+  try {
+    const resp = await fetch("/api/cast", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q})});
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "请求失败");
+    // 开元通宝逐投动画:正反面与后端 throws 逐投一致,同一局只算一次
+    // 第二页(投币结果)默认隐藏,点场景古币展开
+    $("stage").innerHTML = `<div class="card" id="pageThrow" hidden><h2>三枚开元通宝投六次</h2><div id="throws"></div>
+      <p class="meta">所问:${esc(data.question)} · 共 ${data.char_count} 字 · ${esc(data.asked_at.replace("T", " "))}</p></div>`;
+    $("scene").scrollIntoView({behavior: "smooth"});
+    $("hexNav").hidden = true;
+    $("coinStage").hidden = false; $("yaoBuild").innerHTML = "";
+    for (let i = 0; i < data.coin.throws.length; i++) {
+      const t = data.coin.throws[i];
+      // 三枚开元通宝翻滚落桌,正反面与后端 throws 逐投一致
+      $("coins").innerHTML = "";
+      await sleep(320);
+      $("coins").innerHTML = t.coins.map(coinHtml).join("");
+      await sleep(780);
+      // 落定成爻:自下而上逐爻堆出卦象,动爻标红
+      const yang = t.yang;
+      $("yaoBuild").innerHTML += `<div class="yao-line${t.moving ? " moving" : ""}">${
+        yang ? "<i></i>" : "<i></i><i></i>"}</div>`;
+      $("throws").innerHTML += `<span class="throw">第${i + 1}投 ${t.coins.map(c => c === "阳" ? "背" : "字").join(" ")} ${esc(t.yao)}${t.moving ? "·动" : ""}</span>`;
+      await sleep(380);
+    }
+    const quci = `<p><b>变占取辞:</b>${esc(data.coin.quci.rule)}</p>` +
+      data.coin.quci.texts.map(t =>
+        `<p>${t.primary ? "<b>★主辞</b> " : ""}${esc(t.label)}:${esc(t.text)}<br><span class="simp">${esc(t.text_simplified)}</span></p>`).join("");
+    const coinCard = hexCard("① 周易结果(铜钱卦)", data.coin, quci);
+    const dv = data.plum.derivation, lu = data.plum.lunar;
+    const rem = (n, m, take) => { const r = n % m; return r === 0 ? `余0→取${take}` : `余${r}`; };
+    const plumExtra = `<p><b>梅花推导:</b>阴历${lu.year}年${lu.is_leap_month ? "闰" : ""}${lu.month}月${lu.day}日 ${esc(lu.shichen)}时;
+      年支${dv.year_branch_num}+月${dv.month}+日${dv.day}+时${dv.shichen_num}=${dv.total},
+      上卦${dv.total}÷8${rem(dv.total, 8, 8)}→${esc(data.plum.upper)},下卦(${dv.total}+字数${data.char_count})÷8${rem(dv.total + data.char_count, 8, 8)}→${esc(data.plum.lower)},
+      动爻(${dv.total}+${data.char_count})÷6${rem(dv.total + data.char_count, 6, 6)}→第${dv.moving_num}爻</p>
+      <p><b>体用五行:</b>体${esc(data.plum.ti)}、用${esc(data.plum.yong)},${esc(data.plum.relation)}(${esc(data.plum.tendency)})</p>`;
+    // 起卦后场景区并排:古币 + 主卦(下标主) + 辅卦(下标辅,梅花在右)
+    $("coinStage").hidden = true;
+    const lastThrow = data.coin.throws[data.coin.throws.length - 1];
+    $("navCoins").innerHTML = lastThrow.coins.map(coinHtml).join("");
+    $("navMainYao").innerHTML = miniYaoHtml(data.coin.hexagram.lines, data.coin.moving);
+    $("navAuxYao").innerHTML = miniYaoHtml(data.plum.hexagram.lines, data.plum.moving);
+    ["navCoin", "navMain", "navAux"].forEach(id => $(id).setAttribute("aria-expanded", "false"));
+    $("hexNav").hidden = false;
+    $("hint").textContent = "点古币看投币 · 点主卦看周易 · 点辅卦看梅花";
+    $("hint").hidden = false;
+    // 第三页(周易)/第四页(梅花)默认隐藏,点主卦/辅卦展开;AI 结论与反馈常显
+    $("result").innerHTML = `<div id="pageZhouyi" hidden>${coinCard}</div>` +
+      `<div id="pageMeihua" hidden>${hexCard("② 梅花辅助结果(时间+字数)", data.plum, plumExtra)}</div>`;
+    await sleep(600);
+    const ai = data.ai;
+    $("result").innerHTML += ai.status === "ok"
+      ? `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p class="ai">${esc(ai.text)}</p>
+         <p class="meta">模型:${esc(ai.model)}${ai.band ? ` · 综合:${esc(ai.band)}(${ai.score}/10,两卦一致度${esc(ai.agreement)})` : ""};只综合不改卦。仅供娱乐参考。</p></div>`
+      : `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p>${esc(ai.message)}</p></div>`;
+    // 反馈进化入口(T-019):一局一次,只调综合权重,不存问题原文
+    $("result").innerHTML += `<div class="card" id="feedbackCard"><h3>这一卦准不准?</h3>
+      <p class="meta">反馈只会小步调整综合权重,让模型慢慢贴合您;不改卦,不保存问题原文。
+      当前进化代数 ${data.evolution.generation},已收反馈 ${data.evolution.feedback_count} 条。</p>
+      <div class="btns">
+        <button data-fb="accurate">准</button><button data-fb="inaccurate">不准</button>
+        <button data-fb="fulfilled">已应验</button><button data-fb="not_fulfilled">未应验</button>
+        <button data-fb="neutral">说不清</button>
+      </div><p class="meta" id="fbMsg"></p>
+      <div class="btns"><button id="rollbackBtn">回滚上一版权重</button>
+      <button id="resetEvoBtn">重置进化</button></div></div>`;
+    document.querySelectorAll("[data-fb]").forEach(b => b.addEventListener("click", async () => {
+      document.querySelectorAll("[data-fb]").forEach(x => x.disabled = true);
+      try {
+        const r = await (await fetch("/api/feedback", {method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({cast_id: data.cast_id, feedback: b.dataset.fb})})).json();
+        $("fbMsg").textContent = r.ok
+          ? `已记下「${r.label}」,权重小步调整,进化代数 ${r.generation}。`
+          : (r.error || "反馈失败");
+      } catch (e) { $("fbMsg").textContent = "反馈失败:" + e.message; }
+    }));
+    const evoAction = async (path, okMsg) => {
+      const r = await (await fetch(path, {method: "POST"})).json();
+      $("fbMsg").textContent = r.message || okMsg;
+    };
+    $("rollbackBtn").addEventListener("click", () => evoAction("/api/evolution/rollback"));
+    $("resetEvoBtn").addEventListener("click", () => evoAction("/api/evolution/reset"));
+    $("againBtn").hidden = false;
+    loadHistory();
+  } catch (e) {
+    $("result").innerHTML = `<div class="card">请求失败:${esc(e.message)}</div>`;
+  } finally { $("castBtn").disabled = false; }
+}
+
+async function loadHistory() {
+  try {
+    const data = await (await fetch("/api/history")).json();
+    if (!data.store_question) { $("historyBox").innerHTML = ""; return; }
+    $("historyBox").innerHTML = `<div class="card"><h3>历史记录</h3>` +
+      (data.items.map(it => `<p>${esc(it.created_at)} ${esc(it.question)} → ${esc(it.hexagram)}
+        <button data-del="${it.id}">删除</button></p>`).join("") || "<p>暂无</p>") + "</div>";
+    document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+      await fetch(`/api/history/${b.dataset.del}`, {method: "DELETE"}); loadHistory();
+    }));
+  } catch (e) { /* 历史为外围,失败不挡主流程 */ }
+}
+loadHistory();

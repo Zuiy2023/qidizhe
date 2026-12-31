@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>启迪者 - 古镇卦摊(娱乐游戏)</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="container">
+  <h1>启 迪 者</h1>
+  <!-- 游戏场景:写实风格生成图片(与空间版一致),老道士点击区为透明按钮覆盖 -->
+  <section class="scene" id="scene" aria-label="古镇卦摊场景">
+    <img class="scene-img" src="/static/scene.svg" onerror="this.onerror=null;this.src='/static/scene.jpg'" alt="黄昏古镇集市街道,白发长须的老道士坐在卦摊后,桌上有龟壳、铜钱与蓍草,左侧挂启迪者竖牌" width="1600" height="900">
+    <button type="button" class="taoist-hotspot" id="taoist" aria-label="点击老道士,听他道来"></button>
+    <div class="bubble" id="bubble" hidden><p class="opening" id="opening"></p></div>
+    <div class="coin-stage" id="coinStage" hidden aria-live="polite">
+      <div class="coins" id="coins"></div>
+      <div class="yao-build" id="yaoBuild" aria-label="逐爻成卦"></div>
+    </div>
+    <!-- 起卦后并排入口:古币(投币结果)/主卦(周易)/辅卦(梅花),点按展开收起对应页 -->
+    <div class="hex-nav" id="hexNav" hidden>
+      <button type="button" class="nav-item" id="navCoin" aria-expanded="false" aria-controls="pageThrow" aria-label="古币,查看投币结果">
+        <span class="nav-coins" id="navCoins"></span><span class="nav-label">古币</span>
+      </button>
+      <button type="button" class="nav-item" id="navMain" aria-expanded="false" aria-controls="pageZhouyi" aria-label="主卦,查看周易结果">
+        <span class="mini-yao" id="navMainYao"></span><span class="nav-label">主</span>
+      </button>
+      <button type="button" class="nav-item" id="navAux" aria-expanded="false" aria-controls="pageMeihua" aria-label="辅卦,查看梅花易数结果">
+        <span class="mini-yao" id="navAuxYao"></span><span class="nav-label">辅</span>
+      </button>
+    </div>
+    <p class="hint" id="hint">点一点卦摊后的老道士,听他道来</p>
+  </section>
+  <section id="panel" hidden>
+    <p class="ask" id="ask"></p>
+    <input id="question" maxlength="200" placeholder="说出您心中疑惑">
+    <p class="meta" id="charMeta">字数参与梅花起卦:共 0 字(只计汉字与字母数字)</p>
+    <p class="meta">综合分析默认由本地小模型离线完成,问题不出本机;仅当配置了外部 AI key 时问题文本才会外发。请勿填写个人信息。历史记录默认不保存问题。</p>
+    <div class="btns"><button id="castBtn">投币问卦</button></div>
+  </section>
+  <section id="stage"></section>
+  <section id="result"></section>
+  <div class="btns"><button id="againBtn" hidden>再来一局</button></div>
+  <section id="historyBox"></section>
+  <footer>周易铜钱卦 + 梅花易数(时间+字数)双卦结合,AI 只综合不改卦。卦辞爻辞为通行本《周易》原文,白话为辅助理解。结果仅供娱乐学习,不作决策依据。场景为写实风格生成图片。</footer>
+</main>
+<script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+background:linear-gradient(180deg,#24344a,#4a3b2c 70%,#2e2419);min-height:100vh}
+.container{max-width:760px;margin:0 auto;padding:14px 12px 48px;text-align:center}
+h1{color:#f3e5c3;letter-spacing:.45em;margin:8px 0 12px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+/* ===== 游戏场景 ===== */
+.scene{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.55);
+border:3px solid #8a6d1f;background:#2e4a6b}
+.scene-img{display:block;width:100%;height:auto;max-width:100%}
+/* 老道士点击区:透明按钮覆盖图片中老道士区域(约横向29%–71%、纵向8%–86%),键盘可达 */
+button.taoist-hotspot{position:absolute;left:29%;top:8%;width:42%;height:78%;
+background:transparent;border:0;border-radius:24px;padding:0;min-height:0;cursor:pointer;
+-webkit-tap-highlight-color:transparent}
+button.taoist-hotspot:hover{background:rgba(255,217,138,.10)}
+button.taoist-hotspot:focus-visible{outline:3px dashed #ffd98a;outline-offset:-6px;background:rgba(255,217,138,.12)}
+button.taoist-hotspot.speaking{animation:speakingGlow .9s ease-in-out infinite}
+@keyframes speakingGlow{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,217,138,0)}
+50%{box-shadow:inset 0 0 42px 6px rgba(255,217,138,.35)}}
+.hint{position:absolute;left:0;right:0;bottom:8px;margin:0;color:#fff8ec;font-size:15px;
+text-shadow:0 1px 6px #000;animation:pulse 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
+/* 开场白气泡:缩小靠右、半透明,不遮老道士脸,文字保持清晰 */
+.bubble{position:absolute;top:4%;right:3%;width:42%;background:rgba(255,251,240,.82);
+backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+border:1.5px solid rgba(139,69,19,.75);border-radius:12px;padding:9px 12px;text-align:left;
+box-shadow:0 6px 20px rgba(0,0,0,.35);max-height:72%;overflow:auto}
+.opening{margin:0;color:#3d2408;line-height:1.65;font-size:13.5px;font-weight:600;
+text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* 摊位上摇卦动画:三枚铜钱翻滚落桌→落定成爻(不再叠加卡通龟壳) */
+.coin-stage{position:absolute;left:0;right:0;bottom:6%;display:flex;align-items:flex-end;
+justify-content:center;gap:18px;pointer-events:none}
+.coins{display:flex;gap:12px;min-width:196px;justify-content:center}
+/* 开元通宝:方孔圆钱,字面四字环孔(上开下元右通左宝),背面素背月纹 */
+.coin{width:56px;height:56px;border-radius:50%;flex:none;
+background:radial-gradient(circle at 35% 30%,#e8c96a,#b8912a 62%,#7d5f16);
+border:3px solid #6e5312;box-shadow:inset 0 0 0 3px rgba(255,240,200,.35),0 6px 14px rgba(0,0,0,.45);
+position:relative;display:inline-block;animation:land .62s cubic-bezier(.3,1.4,.5,1) both}
+.coin b{position:absolute;font-family:"KaiTi","STKaiti",serif;font-weight:700;color:#4a3208;
+font-size:15px;line-height:1;text-shadow:0 1px 0 rgba(255,240,200,.55)}
+.coin .k-top{top:3px;left:50%;transform:translateX(-50%)}
+.coin .k-bottom{bottom:3px;left:50%;transform:translateX(-50%)}
+.coin .k-right{right:3px;top:50%;transform:translateY(-50%)}
+.coin .k-left{left:3px;top:50%;transform:translateY(-50%)}
+.coin-hole{position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);
+background:#241a0c;border:2px solid #6e5312;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+.coin-back{background:radial-gradient(circle at 35% 30%,#d9b954,#a37f22 62%,#6e5312)}
+.coin-back:before{content:"";position:absolute;inset:6px;border:2px solid rgba(74,50,8,.55);border-radius:50%}
+.coin-moon{position:absolute;right:9px;top:12px;width:11px;height:11px;border-radius:50%;
+box-shadow:3px 1px 0 0 rgba(74,50,8,.8);transform:rotate(-24deg)}
+.coin:nth-child(2){animation-delay:.09s}.coin:nth-child(3){animation-delay:.18s}
+@keyframes land{0%{transform:translate(0,-120px) rotateX(0) rotate(-24deg);opacity:0}
+35%{opacity:1}62%{transform:translate(0,4px) rotateX(630deg) rotate(4deg)}
+82%{transform:translateY(-9px) rotateX(700deg)}100%{transform:translateY(0) rotateX(720deg)}}
+.yao-build{display:flex;flex-direction:column-reverse;gap:5px;width:92px;flex:none;
+background:rgba(46,36,25,.55);border-radius:10px;padding:9px 10px;min-height:104px;justify-content:flex-start}
+.yao-build:empty{display:none}
+.yao-line{display:flex;gap:8px;animation:yaoIn .4s ease-out both}
+.yao-line i{flex:1;height:9px;background:#f3e5c3;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.yao-line.moving i{background:#e2574c}
+/* 起卦后场景入口:古币 + 主卦 + 辅卦并排,点按展开/收起对应页 */
+.hex-nav{position:absolute;left:0;right:0;bottom:10%;display:flex;justify-content:center;
+align-items:flex-end;gap:26px}
+.hex-nav[hidden]{display:none}
+button.nav-item{background:rgba(36,26,12,.58);border:1.5px solid rgba(255,217,138,.65);
+border-radius:14px;padding:10px 14px 6px;min-height:0;display:flex;flex-direction:column;
+align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(2px);
+-webkit-backdrop-filter:blur(2px);-webkit-tap-highlight-color:transparent}
+button.nav-item:hover{background:rgba(36,26,12,.78)}
+button.nav-item[aria-expanded="true"]{border-color:#ffd98a;box-shadow:0 0 14px rgba(255,217,138,.55)}
+.nav-coins{display:flex;gap:5px;align-items:center;min-height:64px}
+.nav-coins .coin{width:34px;height:34px;border-width:2px;animation:none}
+.nav-coins .coin b{font-size:9px}
+.nav-coins .coin .k-top{top:1px}.nav-coins .coin .k-bottom{bottom:1px}
+.nav-coins .coin .k-right{right:1px}.nav-coins .coin .k-left{left:1px}
+.nav-coins .coin-hole{width:9px;height:9px;border-width:1px}
+.nav-coins .coin-moon{right:5px;top:7px;width:7px;height:7px}
+.mini-yao{display:flex;flex-direction:column;gap:4px;width:64px;min-height:64px;justify-content:center}
+.mini-row{display:flex;gap:7px}
+.mini-row i{flex:1;height:7px;background:#f3e5c3;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.mini-row.moving i{background:#e2574c}
+.nav-label{color:#fff3d9;font-size:16px;font-weight:700;letter-spacing:.2em;
+text-shadow:0 1px 5px #000;line-height:1.2}
+/* ===== 面板与结果 ===== */
+#panel{background:rgba(255,251,240,.97);border-radius:14px;padding:16px;margin:14px 0;
+border:2px solid #8a6d1f}
+.ask{font-size:19px;font-weight:700;color:#5b3a1a;margin:4px 0 12px}
+input{width:100%;padding:13px;border:1px solid #b08968;border-radius:8px;font-size:16px}
+.meta{color:#6b5636;font-size:13px;line-height:1.7}
+.btns{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+button{background:#8B4513;color:#fff;border:0;border-radius:8px;padding:12px 24px;font-size:16px;cursor:pointer;min-height:48px}
+button:disabled{opacity:.5}
+.card{background:rgba(255,251,240,.97);border-radius:12px;padding:18px;margin:14px 0;text-align:left;
+box-shadow:0 4px 16px rgba(0,0,0,.35);line-height:1.8;overflow-wrap:break-word;border:1px solid #d9b36a}
+.card h2{color:#8B4513;margin:.2em 0}.card h3{margin:.2em 0}
+.conclusion{border:2px solid #8B4513;background:#fff3d9}
+/* 周易与梅花并排同页 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.duo .card{margin:0;padding:13px 12px;font-size:14px;line-height:1.65}
+.duo .card h2{font-size:17px}.duo .card h3{font-size:16px}
+/* 卦象缩小、爻线加粗等宽对齐、动爻红色(参照场景卦象符号) */
+.yao{width:96px;margin:8px auto;display:flex;flex-direction:column;gap:5px}
+.yao-row{display:flex;align-items:center;gap:7px}
+.yao-bars{flex:1;display:flex;gap:9px}
+.yao-bars i{flex:1;height:8px;background:#2e2419;border-radius:3px}
+.yao-row.moving .yao-bars i{background:#c0392b}
+.yao-mark{width:34px;flex:none;color:#c0392b;font-weight:700;font-size:13px;text-align:left}
+.throw{display:inline-block;margin:4px;padding:6px 10px;background:#f3e5d3;border-radius:8px}
+.simp{color:#555}.ai{white-space:pre-wrap}
+footer{color:#d8c9a8;font-size:13px;margin-top:28px;line-height:1.8}
+@media(max-width:520px){h1{font-size:22px}.opening{font-size:12.5px;line-height:1.6}
+.coin{width:42px;height:42px}.coin b{font-size:11px}.coin-hole{width:11px;height:11px}
+.coins{min-width:146px;gap:8px}.yao-build{width:70px}button{flex:1}
+.hex-nav{gap:10px;bottom:12%}button.nav-item{flex:none;padding:7px 8px 4px}
+.nav-coins .coin{width:26px;height:26px}.nav-coins .coin b{font-size:7px}
+.mini-yao{width:48px;min-height:52px}.nav-coins{min-height:52px}.nav-label{font-size:14px}
+.hint{font-size:12.5px}
+.bubble{width:50%;max-height:78%}
+.duo{gap:7px}.duo .card{padding:10px 8px;font-size:12.5px}.yao{width:72px}.yao-mark{width:28px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+@keyframes yaoIn{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
