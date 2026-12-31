@@ -13,8 +13,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const TTS_OK = "speechSynthesis" in window;
 let ttsOn = localStorage.getItem("qidizhe-tts") !== "off";
-let ttsMode = localStorage.getItem("qidizhe-tts-mode") || "edge";
-if (!["edge", "taoist", "default"].includes(ttsMode)) ttsMode = "edge";
+let ttsMode = localStorage.getItem("qidizhe-tts-mode") || "taoist";
+if (!["edge", "piper", "taoist", "default"].includes(ttsMode)) ttsMode = "taoist";
 let ttsAudio = null, ttsSeq = 0;
 const MALE_HINTS = ["yunjian", "yunyang", "yunxi", "yunfeng", "kangkang",
   "云健", "云扬", "云希", "云枫", "康康", "male", "男"];
@@ -40,9 +40,11 @@ function ttsLabel() {
   $("ttsVoiceMode").value = ttsMode;
   const v = pickTaoistVoice();
   $("ttsVoiceNote").textContent = ttsMode === "edge"
-    ? "开源男声用 edge-tts(沉稳男声云健,放慢压低),需联网,朗读文本会发到微软语音服务;连不上自动改用离线低沉男声。介意联网请选「离线低沉」。"
+    ? "联网可选档:edge-tts 云健男声,朗读文本会发到微软语音服务;连不上自动改用离线自调。"
+    : ttsMode === "piper"
+    ? "开源 Piper 离线合成+降调混响自调,不联网;需先运行 tools/download_offline_voice.py 下载模型(~63MB)并安装 piper-tts,未就绪自动改用离线自调。"
     : ttsMode === "taoist"
-    ? `离线老道士音色:自动挑选本机中文男声${v ? `(当前:${v.name})` : ""}并放慢压低;各设备自带音色不同,效果会有差异。`
+    ? `离线自调老道士音色(默认,不联网):自动挑选本机中文男声${v ? `(当前:${v.name})` : ""}并放慢压低;各设备自带音色不同,效果会有差异。`
     : "默认音色:浏览器自带中文语音,语速音调不调整。";
 }
 function stopSpeak() {
@@ -70,11 +72,11 @@ async function speak(text) {
   if (!ttsOn || !text) return;
   stopSpeak();
   const seq = ttsSeq;
-  if (ttsMode === "edge") {
+  if (ttsMode === "edge" || ttsMode === "piper") {
     try {
       const r = await fetch("/api/tts", {method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({text: String(text).slice(0, 1200)})});
+        body: JSON.stringify({text: String(text).slice(0, 1200), mode: ttsMode === "piper" ? "offline" : "edge"})});
       if (!r.ok) throw new Error("tts " + r.status);
       const url = URL.createObjectURL(await r.blob());
       if (seq !== ttsSeq || !ttsOn) { URL.revokeObjectURL(url); return; }
@@ -332,7 +334,7 @@ async function cast() {
     if (ai.status === "ok") {
       speak(ai.text);
       $("speakBtn").addEventListener("click", () => {
-        if (!TTS_OK && ttsMode !== "edge") { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
+        if (!TTS_OK && !["edge","piper"].includes(ttsMode)) { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
         if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
         speak(ai.text);
       });
@@ -341,6 +343,15 @@ async function cast() {
     $("result").innerHTML += `<div class="card" id="feedbackCard"><h3>这一卦准不准?</h3>
       <p class="meta">反馈只会小步调整综合权重,让模型慢慢贴合您;不改卦,不保存问题原文。
       当前进化代数 ${data.evolution.generation},已收反馈 ${data.evolution.feedback_count} 条。</p>
+      <p class="meta">整体评价:
+        <label><input type="radio" name="rating" value="好">好</label>
+        <label><input type="radio" name="rating" value="一般">一般</label>
+        <label><input type="radio" name="rating" value="不好">不好</label></p>
+      <p><input id="fbComment" maxlength="80" placeholder="一句话评价(可选,请勿填个人信息)"></p>
+      <p class="meta"><label><input type="checkbox" id="shareConsent">
+        同意把本局结构化信息(类别/卦象/动爻/体用/档位/准不准/整体评价/一句话评价)
+        回流用于迭代分析模型;不含问题原文与个人信息,生成后由我手动提交,可随时取消。
+        详见《数据与免责说明》。</label></p>
       <div class="btns">
         <button data-fb="accurate">准</button><button data-fb="inaccurate">不准</button>
         <button data-fb="fulfilled">已应验</button><button data-fb="not_fulfilled">未应验</button>
@@ -353,10 +364,25 @@ async function cast() {
       try {
         const r = await (await fetch("/api/feedback", {method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({cast_id: data.cast_id, feedback: b.dataset.fb})})).json();
+          body: JSON.stringify({cast_id: data.cast_id, feedback: b.dataset.fb,
+            share_consent: $("shareConsent").checked,
+            rating: (document.querySelector('input[name="rating"]:checked') || {}).value || null,
+            comment: $("fbComment").value})})).json();
         $("fbMsg").textContent = r.ok
           ? `已记下「${r.label}」,权重小步调整,进化代数 ${r.generation}。`
           : (r.error || "反馈失败");
+        if (r.ok && r.share_record) {
+          const rec = JSON.stringify(r.share_record, null, 2);
+          $("fbMsg").innerHTML += `<br>回流记录已生成(未自动上传):` +
+            `<br><textarea readonly rows="6" style="width:100%">${esc(rec)}</textarea>` +
+            `<br><button id="dlShare">导出反馈文件</button> ` +
+            `<a target="_blank" rel="noopener" href="https://github.com/Zuiy2023/qidizhe/issues/new?template=feedback.yml&title=${encodeURIComponent("[反馈回流] " + r.share_record.fingerprint)}&body=${encodeURIComponent(rec)}">去 GitHub 手动提交</a>`;
+          $("dlShare").addEventListener("click", () => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([rec], {type: "application/json"}));
+            a.download = "qidizhe-feedback.json"; a.click();
+          });
+        }
       } catch (e) { $("fbMsg").textContent = "反馈失败:" + e.message; }
     }));
     const evoAction = async (path, okMsg) => {

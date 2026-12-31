@@ -1,0 +1,18 @@
+name: 算命反馈回流
+description: 自愿提交结构化反馈,帮助迭代启迪者综合分析模型(见《数据与免责说明》)
+title: "[反馈回流] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        只填结构化信息:类别/卦象/动爻/体用/档位/准不准/整体评价。
+        请勿填写姓名、联系方式、问题原文等个人信息。提交即表示同意该数据
+        仅用于迭代启迪者分析模型;可随时关闭本 Issue 撤回。
+  - type: textarea
+    id: record
+    attributes:
+      label: 回流记录(JSON,程序导出或复制)
+      description: 在程序反馈区勾选同意后复制生成的记录粘贴到这里
+    validations:
+      required: true

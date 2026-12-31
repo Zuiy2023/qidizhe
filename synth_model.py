@@ -339,4 +339,5 @@ def synthesize_local(fact: dict, weights: dict = None) -> dict:
                          "relation": rel, "category": category,
                          "coin_hexagram": coin["hexagram"],
                          "plum_hexagram": plum["hexagram"], "trend_adj": trend_adj,
-                         "wang_adj": wang_adj, "season": season}}
+                         "wang_adj": wang_adj, "season": season,
+                         "moving": plum.get("moving") or []}}

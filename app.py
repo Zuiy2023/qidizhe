@@ -8,7 +8,7 @@ from pathlib import Path
 from flask import Flask, Response, jsonify, request, send_from_directory
 from flask_cors import CORS
 import uuid
-import yijing, ai_synth, evolve, synth_model, tts
+import yijing, ai_synth, evolve, synth_model, tts, tts_offline, share
 
 ROOT = Path(__file__).parent
 app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="/static")
@@ -41,20 +41,21 @@ def health():
     key, _, model = ai_synth._config()
     return jsonify(ok=True, hexagrams=len(yijing.DATA), store_question=STORE,
                    ai_configured=True, ai_mode=ai_synth._mode(),
-                   ai_model=model if key else ai_synth.synth_model.MODEL_NAME, tts_edge=tts.available(),
+                   ai_model=model if key else ai_synth.synth_model.MODEL_NAME, tts_edge=tts.available(), tts_offline=tts_offline.available(),
                    opening=yijing.OPENING, opening_ask=yijing.OPENING_ASK)
 
 @app.post("/api/tts")
 def tts_speak():
     """开源老道士语音(edge-tts 云健男声);失败 503,前端回落离线音色。"""
     body = request.get_json(silent=True) or {}
+    offline = body.get("mode") == "offline"
     try:
-        audio = tts.synthesize(body.get("text") or "")
+        audio = (tts_offline if offline else tts).synthesize(body.get("text") or "")
     except ValueError as e:
         return jsonify(error=str(e)), 400
     except RuntimeError as e:
         return jsonify(error=str(e)), 503
-    return Response(audio, mimetype="audio/mpeg",
+    return Response(audio, mimetype="audio/wav" if offline else "audio/mpeg",
                     headers={"Cache-Control": "no-store"})
 
 @app.post("/api/cast")
@@ -90,7 +91,13 @@ def feedback():
     if features is None:
         return jsonify(error="本局已反馈或已过期,请重新起卦后再反馈"), 400
     try:
-        return jsonify(evolve.record_feedback(features, body.get("feedback", "")))
+        result = evolve.record_feedback(features, body.get("feedback", ""))
+        # 回流默认关闭:明确同意才生成结构化记录,程序不自动上传(见数据与免责说明)
+        if body.get("share_consent") is True:
+            result["share_record"] = share.build_share_record(
+                features, result["label"], rating=body.get("rating"),
+                comment=body.get("comment", ""))
+        return jsonify(result)
     except ValueError as e:
         _CASTS[body["cast_id"]] = features
         return jsonify(error=str(e)), 400
