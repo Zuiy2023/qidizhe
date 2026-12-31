@@ -7,6 +7,76 @@ const ASK = "请说出您心中疑惑";
 const countChars = q => [...q].filter(c => /[\p{L}\p{N}]/u.test(c)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// ===== 语音交互(T-012.17):Web Speech API 识别+播报,不支持时降级文字 =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const TTS_OK = "speechSynthesis" in window;
+let ttsOn = TTS_OK && localStorage.getItem("qidizhe-tts") !== "off";
+function ttsLabel() {
+  $("ttsToggle").textContent = TTS_OK ? `语音播报:${ttsOn ? "开" : "关"}` : "语音播报:此浏览器不支持";
+  $("ttsToggle").setAttribute("aria-pressed", String(ttsOn));
+  $("ttsToggle").disabled = !TTS_OK; $("ttsStop").disabled = !TTS_OK;
+}
+function speak(text) {
+  if (!ttsOn || !TTS_OK || !text) return;
+  speechSynthesis.cancel();
+  const clean = String(text).replace(/【[^】]*】/g, "。").replace(/\s+/g, " ");
+  for (const part of clean.split(/(?<=[。！？；])/).filter(s => s.trim())) {
+    const u = new SpeechSynthesisUtterance(part.trim());
+    u.lang = "zh-CN"; u.rate = .92; u.pitch = .82;
+    const v = speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+}
+$("ttsToggle").addEventListener("click", () => {
+  ttsOn = !ttsOn; localStorage.setItem("qidizhe-tts", ttsOn ? "on" : "off");
+  if (!ttsOn && TTS_OK) speechSynthesis.cancel();
+  ttsLabel(); if (ttsOn) speak("语音播报已打开。");
+});
+$("ttsStop").addEventListener("click", () => { if (TTS_OK) speechSynthesis.cancel(); });
+if (TTS_OK) speechSynthesis.onvoiceschanged = () => {};
+ttsLabel();
+
+let recog = null, listening = false;
+function voiceStatus(msg) { $("voiceStatus").textContent = msg; }
+function stopListening() {
+  listening = false;
+  $("micBtn").classList.remove("listening");
+  $("micBtn").textContent = "语音提问";
+}
+$("micBtn").addEventListener("click", () => {
+  if (!SR) { voiceStatus("此浏览器不支持语音识别,请打字提问(Chrome/Edge 支持较好)。"); $("question").focus(); return; }
+  if (listening) { recog && recog.stop(); return; }
+  if (TTS_OK) speechSynthesis.cancel();
+  recog = new SR();
+  recog.lang = "zh-CN"; recog.interimResults = true; recog.maxAlternatives = 1;
+  let finalText = "";
+  recog.onstart = () => { listening = true; $("micBtn").classList.add("listening");
+    $("micBtn").textContent = "正在听…点此结束"; voiceStatus("老道士侧耳听着,请说话…"); };
+  recog.onresult = e => {
+    let interim = "";
+    for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
+    const text = (finalText + interim).trim();
+    if (text) { $("question").value = text.slice(0, 200);
+      $("question").dispatchEvent(new Event("input")); }
+  };
+  recog.onerror = e => {
+    stopListening();
+    voiceStatus(e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "麦克风权限被拒,请在浏览器地址栏允许麦克风,或打字提问。"
+      : e.error === "no-speech" ? "没听清,请再说一遍,或打字提问。"
+      : e.error === "network" ? "语音识别服务连不上(需联网),请打字提问。"
+      : "语音识别出错,请重试或打字提问。");
+  };
+  recog.onend = () => {
+    const wasListening = listening; stopListening();
+    const q = finalText.trim();
+    if (q && countChars(q) > 0) { voiceStatus(`听清了:「${q}」,这就起卦。`); cast(); }
+    else if (wasListening && !$("voiceStatus").textContent.includes("权限")) voiceStatus("没听清,请再说一遍,或打字提问。");
+  };
+  try { recog.start(); } catch (e) { stopListening(); voiceStatus("语音识别启动失败,请打字提问。"); }
+});
+
 let openingDone = false;
 async function openScene() {
   if (openingDone || !$("panel").hidden) return;
@@ -14,11 +84,13 @@ async function openScene() {
   $("hint").hidden = true;
   $("bubble").hidden = false;
   $("taoist").classList.add("speaking");
+  speak(OPENING + ASK);
   const o = $("opening"); o.textContent = "";
   for (const ch of OPENING) { o.textContent += ch; await sleep(28); }
   $("taoist").classList.remove("speaking");
   $("ask").textContent = ASK;
   $("panel").hidden = false;
+  if (!SR) voiceStatus("提示:此浏览器不支持语音识别,可打字提问;语音播报仍可用。");
   $("panel").scrollIntoView({behavior: "smooth", block: "nearest"});
   $("question").focus();
 }
@@ -30,6 +102,8 @@ $("question").addEventListener("input", e => {
 $("question").addEventListener("keydown", e => { if (e.key === "Enter") cast(); });
 $("castBtn").addEventListener("click", cast);
 $("againBtn").addEventListener("click", () => {
+  if (TTS_OK) speechSynthesis.cancel();
+  voiceStatus("");
   $("stage").innerHTML = ""; $("result").innerHTML = "";
   $("question").value = ""; $("charMeta").textContent = "字数参与梅花起卦:共 0 字(只计汉字与字母数字)";
   $("againBtn").hidden = true; $("panel").hidden = false;
@@ -188,8 +262,17 @@ async function cast() {
     const ai = data.ai;
     $("result").innerHTML += ai.status === "ok"
       ? `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p class="ai">${esc(ai.text)}</p>
-         <p class="meta">模型:${esc(ai.model)}${ai.band ? ` · 综合:${esc(ai.band)}(${ai.score}/10,两卦一致度${esc(ai.agreement)})` : ""};只综合不改卦。仅供娱乐参考。</p></div>`
+         <p class="meta">模型:${esc(ai.model)}${ai.band ? ` · 综合:${esc(ai.band)}(${ai.score}/10,两卦一致度${esc(ai.agreement)})` : ""};只综合不改卦。仅供娱乐参考。</p>
+         <div class="btns"><button type="button" id="speakBtn">朗读结论</button></div></div>`
       : `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p>${esc(ai.message)}</p></div>`;
+    if (ai.status === "ok") {
+      speak(ai.text);
+      $("speakBtn").addEventListener("click", () => {
+        if (!TTS_OK) { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
+        if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
+        speak(ai.text);
+      });
+    }
     // 反馈进化入口(T-019):一局一次,只调综合权重,不存问题原文
     $("result").innerHTML += `<div class="card" id="feedbackCard"><h3>这一卦准不准?</h3>
       <p class="meta">反馈只会小步调整综合权重,让模型慢慢贴合您;不改卦,不保存问题原文。
