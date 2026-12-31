@@ -92,7 +92,7 @@ def feedback():
         return jsonify(error="本局已反馈或已过期,请重新起卦后再反馈"), 400
     try:
         result = evolve.record_feedback(features, body.get("feedback", ""))
-        # 回流默认关闭:明确同意才生成结构化记录,程序不自动上传(见数据与免责说明)
+        # 回流界面默认开启(opt-out),取消勾选即不生成结构化记录,程序不自动上传(见数据与免责说明)
         if body.get("share_consent") is True:
             result["share_record"] = share.build_share_record(
                 features, result["label"], rating=body.get("rating"),

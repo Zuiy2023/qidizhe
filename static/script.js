@@ -348,9 +348,9 @@ async function cast() {
         <label><input type="radio" name="rating" value="一般">一般</label>
         <label><input type="radio" name="rating" value="不好">不好</label></p>
       <p><input id="fbComment" maxlength="80" placeholder="一句话评价(可选,请勿填个人信息)"></p>
-      <p class="meta"><label><input type="checkbox" id="shareConsent">
-        同意把本局结构化信息(类别/卦象/动爻/体用/档位/准不准/整体评价/一句话评价)
-        回流用于迭代分析模型;不含问题原文与个人信息,生成后由我手动提交,可随时取消。
+      <p class="meta"><label><input type="checkbox" id="shareConsent" checked>
+        反馈回流默认开启:把本局结构化信息(类别/卦象/动爻/体用/档位/准不准/整体评价/一句话评价)
+        回流用于迭代分析模型;不含问题原文与个人信息,生成后由我手动提交(不自动上传)。不同意请取消勾选,随时可关。
         详见《数据与免责说明》。</label></p>
       <div class="btns">
         <button data-fb="accurate">准</button><button data-fb="inaccurate">不准</button>

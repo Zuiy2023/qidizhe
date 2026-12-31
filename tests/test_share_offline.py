@@ -49,3 +49,11 @@ def test_feedback_no_consent_no_share():
                                         "comment": "还行"}).get_json()
     assert fb2["share_record"]["rating"] == "一般"
     assert fb2["share_record"]["comment"] == "还行"
+
+
+def test_share_consent_default_checked_opt_out():
+    js = open("static/script.js", encoding="utf-8").read()
+    assert 'id="shareConsent" checked' in js
+    assert "不同意请取消勾选" in js
+    doc = open("数据与免责说明.md", encoding="utf-8").read()
+    assert "默认开启" in doc and "不同意" in doc
