@@ -42,7 +42,8 @@ def test_question_type_and_case_analogy():
 def test_v22_features_and_structure():
     fact = yijing.cast_game("手机丢了在哪能找到吗", datetime(2027, 1, 1, 10, 0))["fact_sheet"]
     r = synth_model.synthesize_local(fact)
-    assert r["model_version"] == "2.2"
+    assert r["model_version"] == "2.3"  # T-012.16 话术去生硬
+    assert "客官" in r["text"] and "老道" in r["text"]  # 当面说话口吻
     assert "方位" in r["text"] and "短期" in r["text"] and "长期" in r["text"]
     assert "风险提示" in r["text"] and r["hints"]
     assert abs(r["features"]["wang_adj"]) <= 0.45

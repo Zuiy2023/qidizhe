@@ -40,11 +40,61 @@ $("againBtn").addEventListener("click", () => {
   window.scrollTo({top: 0, behavior: "smooth"});
 });
 
-// 开元通宝:方孔圆钱,字面四字环孔(上开下元右通左宝),背面素背带月纹,可辨正反
-function coinHtml(face) {  // face: "阳"=背面,"阴"=字面(与后端 throws 一致)
-  return face === "阳"
-    ? `<span class="coin coin-back" role="img" aria-label="开元通宝背面"><i class="coin-hole"></i><i class="coin-moon"></i></span>`
-    : `<span class="coin coin-face" role="img" aria-label="开元通宝字面"><b class="k-top">开</b><b class="k-right">通</b><b class="k-bottom">元</b><b class="k-left">宝</b><i class="coin-hole"></i></span>`;
+// 开元通宝写实图(T-012.16 生成图,四字上开下元右通左宝/背面素背月纹):
+// 3D 双面结构,翻滚中正反交替,落定面与后端 throws 一致(阳=背面,阴=字面)
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function coinHtml(face, still) {
+  const back = face === "阳";
+  return `<span class="coin3d${still ? " still" : ""}" role="img" aria-label="开元通宝${back ? "背面" : "字面"}">
+    <span class="coin-inner" style="transform:rotateY(${back ? 180 : 0}deg)">
+      <img class="coin-side" src="/static/coin-face.svg" alt="" draggable="false">
+      <img class="coin-side coin-side-back" src="/static/coin-back.svg" alt="" draggable="false">
+    </span></span>`;
+}
+// 真实感投币:龟壳摇晃(三币在壳内)→倾倒抛出→3D翻滚抛物线→落桌回弹→落定
+async function animateThrow(coins) {
+  const zone = $("coins"), shell = $("shell"), shadows = [...$("coinShadows").children];
+  zone.innerHTML = coins.map(c => coinHtml(c)).join("");
+  const els = [...zone.children];
+  if (REDUCED) { shell.classList.remove("shaking", "pouring"); return; }
+  shell.classList.remove("pouring"); shell.classList.add("shaking");
+  els.forEach(el => el.style.opacity = "0");
+  shadows.forEach(sh => sh.style.opacity = "0");
+  await sleep(620);                       // 摇壳
+  shell.classList.remove("shaking"); shell.classList.add("pouring");
+  await sleep(180);                       // 倾倒
+  const jobs = els.map((el, i) => {
+    const back = coins[i] === "阳";
+    const turns = 3 + i;                  // 整圈数,落定面由 back 决定
+    const endY = (turns * 360 + (back ? 180 : 0));
+    const dx = (i - 1) * 14, dy = [-8, 4, -3][i], rot = [-16, 7, 20][i];
+    el.style.opacity = "1";
+    const inner = el.querySelector(".coin-inner");
+    inner.animate([
+      {transform: "rotateY(0deg) rotateX(0deg)"},
+      {transform: `rotateY(${endY * .55}deg) rotateX(160deg)`, offset: .55},
+      {transform: `rotateY(${endY}deg) rotateX(360deg)`}],
+      {duration: 780, delay: i * 110, easing: "cubic-bezier(.25,.6,.35,1)", fill: "forwards"});
+    const flight = el.animate([
+      {transform: `translate(${-dx * 2}px,-118px) rotate(${-rot * 2}deg) scale(.82)`, opacity: 0},
+      {transform: `translate(${dx * .4}px,-132px) rotate(${rot}deg) scale(1.04)`, opacity: 1, offset: .38},
+      {transform: `translate(${dx}px,${dy + 5}px) rotate(${rot * .4}deg) scale(1)`, offset: .72},
+      {transform: `translate(${dx}px,${dy - 11}px) rotate(${rot * .2}deg)`, offset: .85},
+      {transform: `translate(${dx}px,${dy + 2}px) rotate(${rot * .12}deg)`, offset: .94},
+      {transform: `translate(${dx}px,${dy}px) rotate(0deg)`}],
+      {duration: 820, delay: i * 110, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards"});
+    shadows[i].animate([
+      {transform: "scale(.35)", opacity: 0},
+      {transform: "scale(.55)", opacity: .25, offset: .38},
+      {transform: "scale(1.05)", opacity: .55, offset: .72},
+      {transform: "scale(.8)", opacity: .4, offset: .85},
+      {transform: "scale(1)", opacity: .5}],
+      {duration: 820, delay: i * 110, easing: "ease-out", fill: "forwards"});
+    return flight.finished.catch(() => {});
+  });
+  await Promise.all(jobs);
+  shell.classList.remove("pouring");
+  await sleep(140);                       // 落定停顿,看清正反
 }
 function miniYaoHtml(lines, moving) {
   return [...lines].map((b, i) => ({b, i})).reverse().map(({b, i}) =>
@@ -102,11 +152,7 @@ async function cast() {
     $("coinStage").hidden = false; $("yaoBuild").innerHTML = "";
     for (let i = 0; i < data.coin.throws.length; i++) {
       const t = data.coin.throws[i];
-      // 三枚开元通宝翻滚落桌,正反面与后端 throws 逐投一致
-      $("coins").innerHTML = "";
-      await sleep(320);
-      $("coins").innerHTML = t.coins.map(coinHtml).join("");
-      await sleep(780);
+      await animateThrow(t.coins);
       // 落定成爻:自下而上逐爻堆出卦象,动爻标红
       const yang = t.yang;
       $("yaoBuild").innerHTML += `<div class="yao-line${t.moving ? " moving" : ""}">${
@@ -128,7 +174,7 @@ async function cast() {
     // 起卦后场景区并排:古币 + 主卦(下标主) + 辅卦(下标辅,梅花在右)
     $("coinStage").hidden = true;
     const lastThrow = data.coin.throws[data.coin.throws.length - 1];
-    $("navCoins").innerHTML = lastThrow.coins.map(coinHtml).join("");
+    $("navCoins").innerHTML = lastThrow.coins.map(c => coinHtml(c, true)).join("");
     $("navMainYao").innerHTML = miniYaoHtml(data.coin.hexagram.lines, data.coin.moving);
     $("navAuxYao").innerHTML = miniYaoHtml(data.plum.hexagram.lines, data.plum.moving);
     ["navCoin", "navMain", "navAux"].forEach(id => $(id).setAttribute("aria-expanded", "false"));

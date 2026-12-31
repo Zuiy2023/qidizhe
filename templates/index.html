@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>启迪者 - 古镇卦摊(娱乐游戏)</title>
 <link rel="stylesheet" href="/static/style.css">
+<link rel="preload" as="image" href="/static/coin-face.svg">
+<link rel="preload" as="image" href="/static/coin-back.svg">
 </head>
 <body>
 <main class="container">
@@ -15,7 +17,11 @@
     <button type="button" class="taoist-hotspot" id="taoist" aria-label="点击老道士,听他道来"></button>
     <div class="bubble" id="bubble" hidden><p class="opening" id="opening"></p></div>
     <div class="coin-stage" id="coinStage" hidden aria-live="polite">
-      <div class="coins" id="coins"></div>
+      <div class="toss-zone" id="tossZone">
+        <div class="shell" id="shell" aria-hidden="true"><i></i></div>
+        <div class="coins" id="coins"></div>
+        <div class="coin-shadows" id="coinShadows" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
       <div class="yao-build" id="yaoBuild" aria-label="逐爻成卦"></div>
     </div>
     <!-- 起卦后并排入口:古币(投币结果)/主卦(周易)/辅卦(梅花),点按展开收起对应页 -->
@@ -43,7 +49,7 @@
   <section id="result"></section>
   <div class="btns"><button id="againBtn" hidden>再来一局</button></div>
   <section id="historyBox"></section>
-  <footer>周易铜钱卦 + 梅花易数(时间+字数)双卦结合,AI 只综合不改卦。卦辞爻辞为通行本《周易》原文,白话为辅助理解。结果仅供娱乐学习,不作决策依据。场景为写实风格生成图片。</footer>
+  <footer>周易铜钱卦 + 梅花易数(时间+字数)双卦结合,AI 只综合不改卦。卦辞爻辞为通行本《周易》原文,白话为辅助理解。结果仅供娱乐学习,不作决策依据。场景与开元通宝为写实风格生成图片。</footer>
 </main>
 <script src="/static/script.js"></script>
 </body>

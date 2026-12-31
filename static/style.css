@@ -25,31 +25,31 @@ border:1.5px solid rgba(139,69,19,.75);border-radius:12px;padding:9px 12px;text-
 box-shadow:0 6px 20px rgba(0,0,0,.35);max-height:72%;overflow:auto}
 .opening{margin:0;color:#3d2408;line-height:1.65;font-size:13.5px;font-weight:600;
 text-shadow:0 1px 0 rgba(255,255,255,.7)}
-/* 摊位上摇卦动画:三枚铜钱翻滚落桌→落定成爻(不再叠加卡通龟壳) */
-.coin-stage{position:absolute;left:0;right:0;bottom:6%;display:flex;align-items:flex-end;
+/* 摊位上摇卦动画(T-012.16):龟壳摇晃→倾倒→写实开元通宝3D翻滚落桌回弹 */
+.coin-stage{position:absolute;left:0;right:0;bottom:5%;display:flex;align-items:flex-end;
 justify-content:center;gap:18px;pointer-events:none}
-.coins{display:flex;gap:12px;min-width:196px;justify-content:center}
-/* 开元通宝:方孔圆钱,字面四字环孔(上开下元右通左宝),背面素背月纹 */
-.coin{width:56px;height:56px;border-radius:50%;flex:none;
-background:radial-gradient(circle at 35% 30%,#e8c96a,#b8912a 62%,#7d5f16);
-border:3px solid #6e5312;box-shadow:inset 0 0 0 3px rgba(255,240,200,.35),0 6px 14px rgba(0,0,0,.45);
-position:relative;display:inline-block;animation:land .62s cubic-bezier(.3,1.4,.5,1) both}
-.coin b{position:absolute;font-family:"KaiTi","STKaiti",serif;font-weight:700;color:#4a3208;
-font-size:15px;line-height:1;text-shadow:0 1px 0 rgba(255,240,200,.55)}
-.coin .k-top{top:3px;left:50%;transform:translateX(-50%)}
-.coin .k-bottom{bottom:3px;left:50%;transform:translateX(-50%)}
-.coin .k-right{right:3px;top:50%;transform:translateY(-50%)}
-.coin .k-left{left:3px;top:50%;transform:translateY(-50%)}
-.coin-hole{position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);
-background:#241a0c;border:2px solid #6e5312;border-radius:2px;box-shadow:inset 0 1px 3px #000}
-.coin-back{background:radial-gradient(circle at 35% 30%,#d9b954,#a37f22 62%,#6e5312)}
-.coin-back:before{content:"";position:absolute;inset:6px;border:2px solid rgba(74,50,8,.55);border-radius:50%}
-.coin-moon{position:absolute;right:9px;top:12px;width:11px;height:11px;border-radius:50%;
-box-shadow:3px 1px 0 0 rgba(74,50,8,.8);transform:rotate(-24deg)}
-.coin:nth-child(2){animation-delay:.09s}.coin:nth-child(3){animation-delay:.18s}
-@keyframes land{0%{transform:translate(0,-120px) rotateX(0) rotate(-24deg);opacity:0}
-35%{opacity:1}62%{transform:translate(0,4px) rotateX(630deg) rotate(4deg)}
-82%{transform:translateY(-9px) rotateX(700deg)}100%{transform:translateY(0) rotateX(720deg)}}
+.toss-zone{position:relative;display:flex;flex-direction:column;align-items:center}
+.shell{width:92px;height:64px;margin-bottom:-16px;position:relative;z-index:3;opacity:0;
+background:radial-gradient(ellipse at 50% 32%,#9a7b4f 0,#6d5433 46%,#46351e 78%,#2e2113 100%);
+border-radius:50% 50% 46% 46%/72% 72% 30% 30%;
+box-shadow:inset 0 -10px 18px rgba(0,0,0,.55),inset 0 6px 10px rgba(255,230,180,.25),0 8px 16px rgba(0,0,0,.5);
+transition:opacity .25s}
+.shell i{position:absolute;inset:9px 14px;border:2px solid rgba(46,33,19,.65);border-radius:50%;
+background:repeating-linear-gradient(58deg,transparent 0 13px,rgba(46,33,19,.4) 13px 15px),
+repeating-linear-gradient(-58deg,transparent 0 13px,rgba(46,33,19,.4) 13px 15px)}
+.shell.shaking{opacity:1;animation:shellShake .16s ease-in-out infinite alternate}
+.shell.pouring{opacity:1;transform:rotate(-38deg) translate(-16px,6px);transition:transform .22s ease-in,opacity .3s .55s}
+@keyframes shellShake{from{transform:rotate(-7deg) translateX(-3px)}to{transform:rotate(7deg) translateX(3px)}}
+.coins{display:flex;gap:14px;min-width:212px;justify-content:center;perspective:640px;z-index:2}
+.coin3d{width:60px;height:60px;flex:none;display:inline-block;position:relative;
+filter:drop-shadow(0 7px 7px rgba(0,0,0,.45));will-change:transform}
+.coin-inner{position:absolute;inset:0;transform-style:preserve-3d;display:block}
+.coin-side{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;
+backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none}
+.coin-side-back{transform:rotateY(180deg)}
+.coin-shadows{display:flex;gap:14px;min-width:212px;justify-content:center;margin-top:3px}
+.coin-shadows i{width:56px;height:11px;border-radius:50%;flex:none;opacity:0;
+background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%)}
 .yao-build{display:flex;flex-direction:column-reverse;gap:5px;width:92px;flex:none;
 background:rgba(46,36,25,.55);border-radius:10px;padding:9px 10px;min-height:104px;justify-content:flex-start}
 .yao-build:empty{display:none}
@@ -67,12 +67,7 @@ align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(2px);
 button.nav-item:hover{background:rgba(36,26,12,.78)}
 button.nav-item[aria-expanded="true"]{border-color:#ffd98a;box-shadow:0 0 14px rgba(255,217,138,.55)}
 .nav-coins{display:flex;gap:5px;align-items:center;min-height:64px}
-.nav-coins .coin{width:34px;height:34px;border-width:2px;animation:none}
-.nav-coins .coin b{font-size:9px}
-.nav-coins .coin .k-top{top:1px}.nav-coins .coin .k-bottom{bottom:1px}
-.nav-coins .coin .k-right{right:1px}.nav-coins .coin .k-left{left:1px}
-.nav-coins .coin-hole{width:9px;height:9px;border-width:1px}
-.nav-coins .coin-moon{right:5px;top:7px;width:7px;height:7px}
+.nav-coins .coin3d{width:36px;height:36px}
 .mini-yao{display:flex;flex-direction:column;gap:4px;width:64px;min-height:64px;justify-content:center}
 .mini-row{display:flex;gap:7px}
 .mini-row i{flex:1;height:7px;background:#f3e5c3;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -107,10 +102,9 @@ box-shadow:0 4px 16px rgba(0,0,0,.35);line-height:1.8;overflow-wrap:break-word;b
 .simp{color:#555}.ai{white-space:pre-wrap}
 footer{color:#d8c9a8;font-size:13px;margin-top:28px;line-height:1.8}
 @media(max-width:520px){h1{font-size:22px}.opening{font-size:12.5px;line-height:1.6}
-.coin{width:42px;height:42px}.coin b{font-size:11px}.coin-hole{width:11px;height:11px}
-.coins{min-width:146px;gap:8px}.yao-build{width:70px}button{flex:1}
+.coin3d{width:46px;height:46px}.coins,.coin-shadows{min-width:160px;gap:9px}.coin-shadows i{width:42px}.shell{width:72px;height:50px}.yao-build{width:70px}button{flex:1}
 .hex-nav{gap:10px;bottom:12%}button.nav-item{flex:none;padding:7px 8px 4px}
-.nav-coins .coin{width:26px;height:26px}.nav-coins .coin b{font-size:7px}
+.nav-coins .coin3d{width:28px;height:28px}
 .mini-yao{width:48px;min-height:52px}.nav-coins{min-height:52px}.nav-label{font-size:14px}
 .hint{font-size:12.5px}
 .bubble{width:50%;max-height:78%}
