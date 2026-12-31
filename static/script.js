@@ -7,34 +7,98 @@ const ASK = "请说出您心中疑惑";
 const countChars = q => [...q].filter(c => /[\p{L}\p{N}]/u.test(c)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ===== 语音交互(T-012.17):Web Speech API 识别+播报,不支持时降级文字 =====
+// ===== 语音交互(T-012.17 识别+播报;T-012.18 老道士音色) =====
+// 音色三档:edge=开源 edge-tts 云健沉稳男声(联网,后端 /api/tts,失败回落离线);
+// taoist=浏览器离线挑选中文男声+放慢压低;default=浏览器默认。
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const TTS_OK = "speechSynthesis" in window;
-let ttsOn = TTS_OK && localStorage.getItem("qidizhe-tts") !== "off";
-function ttsLabel() {
-  $("ttsToggle").textContent = TTS_OK ? `语音播报:${ttsOn ? "开" : "关"}` : "语音播报:此浏览器不支持";
-  $("ttsToggle").setAttribute("aria-pressed", String(ttsOn));
-  $("ttsToggle").disabled = !TTS_OK; $("ttsStop").disabled = !TTS_OK;
+let ttsOn = localStorage.getItem("qidizhe-tts") !== "off";
+let ttsMode = localStorage.getItem("qidizhe-tts-mode") || "edge";
+if (!["edge", "taoist", "default"].includes(ttsMode)) ttsMode = "edge";
+let ttsAudio = null, ttsSeq = 0;
+const MALE_HINTS = ["yunjian", "yunyang", "yunxi", "yunfeng", "kangkang",
+  "云健", "云扬", "云希", "云枫", "康康", "male", "男"];
+const FEMALE_HINTS = ["xiaoxiao", "xiaoyi", "xiaobei", "xiaoni", "yaoyao",
+  "huihui", "晓晓", "晓伊", "瑶瑶", "慧慧", "female", "女"];
+function pickTaoistVoice() {
+  const voices = TTS_OK ? speechSynthesis.getVoices() : [];
+  const zh = voices.filter(v => /^zh/i.test(v.lang));
+  if (!zh.length) return null;
+  const score = v => {
+    const n = (v.name + " " + v.lang).toLowerCase();
+    let sc = /zh[-_]cn/i.test(v.lang) ? 2 : 0;
+    if (MALE_HINTS.some(h => n.includes(h))) sc += 10;
+    if (FEMALE_HINTS.some(h => n.includes(h))) sc -= 10;
+    if (/neural|natural|online/i.test(n)) sc += 1;
+    return sc;
+  };
+  return zh.sort((a, b) => score(b) - score(a))[0];
 }
-function speak(text) {
-  if (!ttsOn || !TTS_OK || !text) return;
-  speechSynthesis.cancel();
+function ttsLabel() {
+  $("ttsToggle").textContent = `语音播报:${ttsOn ? "开" : "关"}`;
+  $("ttsToggle").setAttribute("aria-pressed", String(ttsOn));
+  $("ttsVoiceMode").value = ttsMode;
+  const v = pickTaoistVoice();
+  $("ttsVoiceNote").textContent = ttsMode === "edge"
+    ? "开源男声用 edge-tts(沉稳男声云健,放慢压低),需联网,朗读文本会发到微软语音服务;连不上自动改用离线低沉男声。介意联网请选「离线低沉」。"
+    : ttsMode === "taoist"
+    ? `离线老道士音色:自动挑选本机中文男声${v ? `(当前:${v.name})` : ""}并放慢压低;各设备自带音色不同,效果会有差异。`
+    : "默认音色:浏览器自带中文语音,语速音调不调整。";
+}
+function stopSpeak() {
+  ttsSeq++;
+  if (ttsAudio) { ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio = null; }
+  if (TTS_OK) speechSynthesis.cancel();
+}
+function speakBrowser(text, taoist) {
+  if (!TTS_OK || !text) return;
   const clean = String(text).replace(/【[^】]*】/g, "。").replace(/\s+/g, " ");
-  for (const part of clean.split(/(?<=[。！？；])/).filter(s => s.trim())) {
+  // 按标点分句逐句朗读,句间自然停顿;老道士档语速0.85/音调0.75
+  const parts = clean.split(/(?<=[。！？；，、：])/).filter(x => x.trim());
+  const voice = taoist ? pickTaoistVoice()
+    : speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
+  for (const part of parts) {
     const u = new SpeechSynthesisUtterance(part.trim());
-    u.lang = "zh-CN"; u.rate = .92; u.pitch = .82;
-    const v = speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
-    if (v) u.voice = v;
+    u.lang = "zh-CN";
+    u.rate = taoist ? .85 : 1;
+    u.pitch = taoist ? .75 : 1;
+    if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   }
 }
+async function speak(text) {
+  if (!ttsOn || !text) return;
+  stopSpeak();
+  const seq = ttsSeq;
+  if (ttsMode === "edge") {
+    try {
+      const r = await fetch("/api/tts", {method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: String(text).slice(0, 1200)})});
+      if (!r.ok) throw new Error("tts " + r.status);
+      const url = URL.createObjectURL(await r.blob());
+      if (seq !== ttsSeq || !ttsOn) { URL.revokeObjectURL(url); return; }
+      ttsAudio = new Audio(url);
+      ttsAudio.onended = () => URL.revokeObjectURL(url);
+      await ttsAudio.play();
+      return;
+    } catch (e) { /* 联网合成失败,回落离线老道士音色 */ }
+    if (seq !== ttsSeq || !ttsOn) return;
+  }
+  speakBrowser(text, ttsMode !== "default");
+}
 $("ttsToggle").addEventListener("click", () => {
   ttsOn = !ttsOn; localStorage.setItem("qidizhe-tts", ttsOn ? "on" : "off");
-  if (!ttsOn && TTS_OK) speechSynthesis.cancel();
-  ttsLabel(); if (ttsOn) speak("语音播报已打开。");
+  if (!ttsOn) stopSpeak();
+  ttsLabel(); if (ttsOn) speak("客官，老道在此。");
 });
-$("ttsStop").addEventListener("click", () => { if (TTS_OK) speechSynthesis.cancel(); });
-if (TTS_OK) speechSynthesis.onvoiceschanged = () => {};
+$("ttsVoiceMode").addEventListener("change", e => {
+  ttsMode = e.target.value;
+  localStorage.setItem("qidizhe-tts-mode", ttsMode);
+  ttsLabel(); if (ttsOn) speak("客官，老道在此。");
+});
+$("ttsStop").addEventListener("click", stopSpeak);
+if (TTS_OK) speechSynthesis.onvoiceschanged = ttsLabel;
 ttsLabel();
 
 let recog = null, listening = false;
@@ -47,7 +111,7 @@ function stopListening() {
 $("micBtn").addEventListener("click", () => {
   if (!SR) { voiceStatus("此浏览器不支持语音识别,请打字提问(Chrome/Edge 支持较好)。"); $("question").focus(); return; }
   if (listening) { recog && recog.stop(); return; }
-  if (TTS_OK) speechSynthesis.cancel();
+  stopSpeak();
   recog = new SR();
   recog.lang = "zh-CN"; recog.interimResults = true; recog.maxAlternatives = 1;
   let finalText = "";
@@ -102,7 +166,7 @@ $("question").addEventListener("input", e => {
 $("question").addEventListener("keydown", e => { if (e.key === "Enter") cast(); });
 $("castBtn").addEventListener("click", cast);
 $("againBtn").addEventListener("click", () => {
-  if (TTS_OK) speechSynthesis.cancel();
+  stopSpeak();
   voiceStatus("");
   $("stage").innerHTML = ""; $("result").innerHTML = "";
   $("question").value = ""; $("charMeta").textContent = "字数参与梅花起卦:共 0 字(只计汉字与字母数字)";
@@ -268,7 +332,7 @@ async function cast() {
     if (ai.status === "ok") {
       speak(ai.text);
       $("speakBtn").addEventListener("click", () => {
-        if (!TTS_OK) { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
+        if (!TTS_OK && ttsMode !== "edge") { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
         if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
         speak(ai.text);
       });

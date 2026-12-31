@@ -40,8 +40,16 @@
   </section>
   <div class="voice-bar">
     <button type="button" id="ttsToggle" aria-pressed="true">语音播报:开</button>
+    <label class="voice-pick">音色
+      <select id="ttsVoiceMode" aria-label="选择播报音色">
+        <option value="edge" selected>老道士(开源男声·联网)</option>
+        <option value="taoist">老道士(离线低沉)</option>
+        <option value="default">默认音色</option>
+      </select>
+    </label>
     <button type="button" id="ttsStop">停止朗读</button>
   </div>
+  <p class="meta voice-note" id="ttsVoiceNote">开源男声用 edge-tts(沉稳男声云健,放慢压低),需联网,朗读文本会发到微软语音服务;连不上自动改用离线低沉男声。介意联网请选「离线低沉」。</p>
   <section id="panel" hidden>
     <p class="ask" id="ask"></p>
     <input id="question" maxlength="200" placeholder="说出您心中疑惑">
