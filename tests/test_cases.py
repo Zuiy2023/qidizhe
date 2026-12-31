@@ -9,7 +9,7 @@ CASES = json.loads((Path(__file__).parent.parent / "data/cases.json")
                    .read_text(encoding="utf-8"))["cases"]
 
 def test_case_db_schema_and_coverage():
-    assert 30 <= len(CASES) <= 60
+    assert 80 <= len(CASES) <= 120
     fields = {"id", "title", "method", "category", "question_type", "hexagram",
                "changed", "moving_lines", "ti_yong_relation", "judgment_points",
                "outcome", "outcome_tendency", "source_url", "source_type",
@@ -38,3 +38,15 @@ def test_question_type_and_case_analogy():
     assert r2["question_type"] == "寻物方位"
     if r2["case_ref"]:
         assert "案例类比" in r2["text"] and "只作类比" in r2["text"]
+
+def test_v22_features_and_structure():
+    fact = yijing.cast_game("手机丢了在哪能找到吗", datetime(2027, 1, 1, 10, 0))["fact_sheet"]
+    r = synth_model.synthesize_local(fact)
+    assert r["model_version"] == "2.2"
+    assert "方位" in r["text"] and "短期" in r["text"] and "长期" in r["text"]
+    assert "风险提示" in r["text"] and r["hints"]
+    assert abs(r["features"]["wang_adj"]) <= 0.45
+    assert abs(r["features"]["trend_adj"]) <= 0.6
+    # 旺衰表完整:每季五五行齐全
+    for season, table in synth_model._WANG.items():
+        assert set(table) == {"木", "火", "土", "金", "水"}, season

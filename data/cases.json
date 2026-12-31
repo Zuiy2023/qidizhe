@@ -1,6 +1,6 @@
 {
- "version": 1,
- "note": "公开案例结构化摘要:古籍为公版记载(多事后记录),现代为站点自述/教学示例,均非准确率证据;只作类比与表达训练",
+ "version": "2.2",
+ "note": "公开案例结构化摘要,只自写摘要不复制原文,每条带来源与可信度分级(A古籍原文/B现代有反馈/C教学示例或自述);古籍多事后记录、现代多自述,不是准确率证据。T-012.15扩至90条。",
  "cases": [
   {
    "category": "健康",
@@ -20,7 +20,11 @@
    "ti_yong_relation": "用克体",
    "title": "观梅占",
    "id": "case-001",
-   "relation_note": "体兑金、用离火，用克体；变艮土生体"
+   "relation_note": "体兑金、用离火，用克体；变艮土生体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -40,7 +44,11 @@
    "ti_yong_relation": "用克体",
    "title": "牡丹占",
    "id": "case-002",
-   "relation_note": "体巽木、用乾金，用克体；互重乾克体"
+   "relation_note": "体巽木、用乾金，用克体；互重乾克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "寻物",
@@ -60,7 +68,11 @@
    "ti_yong_relation": "用克体",
    "title": "邻夜扣门借物占",
    "id": "case-003",
-   "relation_note": "体巽木、用乾金，用克体"
+   "relation_note": "体巽木、用乾金，用克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -80,7 +92,11 @@
    "ti_yong_relation": "用克体",
    "title": "今日动静如何",
    "id": "case-004",
-   "relation_note": "体坤土、用巽木，用克体；卦中无相生"
+   "relation_note": "体坤土、用巽木，用克体；卦中无相生",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -100,7 +116,11 @@
    "ti_yong_relation": "比和",
    "title": "西林寺牌额占",
    "id": "case-005",
-   "relation_note": "体艮土、用坤土，比和；群阴剥阳"
+   "relation_note": "体艮土、用坤土，比和；群阴剥阳",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "健康",
@@ -120,7 +140,11 @@
    "ti_yong_relation": "用克体",
    "title": "老人有忧色占",
    "id": "case-006",
-   "relation_note": "体巽木、用乾金，用克体；互重乾克体"
+   "relation_note": "体巽木、用乾金，用克体；互重乾克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "感情",
@@ -140,7 +164,11 @@
    "ti_yong_relation": "体生用",
    "title": "少年有喜色占",
    "id": "case-007",
-   "relation_note": "体离火、用艮土，体生用；互变生体"
+   "relation_note": "体离火、用艮土，体生用；互变生体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -160,7 +188,11 @@
    "ti_yong_relation": "体克用",
    "title": "牛哀鸣占",
    "id": "case-008",
-   "relation_note": "体坤土、用坎水，体克用；互变克体"
+   "relation_note": "体坤土、用坎水，体克用；互变克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -180,7 +212,11 @@
    "ti_yong_relation": "体克用",
    "title": "鸡悲鸣占",
    "id": "case-009",
-   "relation_note": "体乾金、用巽木，体克用；互离火克体"
+   "relation_note": "体乾金、用巽木，体克用；互离火克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -200,7 +236,11 @@
    "ti_yong_relation": "用克体",
    "title": "枯枝坠地占",
    "id": "case-010",
-   "relation_note": "体兑金、用离火，用克体"
+   "relation_note": "体兑金、用离火，用克体",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "事业",
@@ -220,7 +260,11 @@
    "ti_yong_relation": "未知",
    "title": "陈敬仲观之否（左传庄公二十二年）",
    "id": "case-011",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "事业",
@@ -240,7 +284,11 @@
    "ti_yong_relation": "未知",
    "title": "毕万屯之比（左传闵公元年）",
    "id": "case-012",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "感情",
@@ -260,7 +308,11 @@
    "ti_yong_relation": "未知",
    "title": "晋献公嫁伯姬归妹之睽（左传僖公十五年）",
    "id": "case-013",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "决策",
@@ -280,7 +332,11 @@
    "ti_yong_relation": "未知",
    "title": "晋文公大有之睽（左传僖公二十五年）",
    "id": "case-014",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "决策",
@@ -304,7 +360,11 @@
    "ti_yong_relation": "未知",
    "title": "穆姜艮之随（左传襄公九年）",
    "id": "case-015",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "感情",
@@ -324,7 +384,11 @@
    "ti_yong_relation": "未知",
    "title": "崔杼困之大过（左传襄公二十五年）",
    "id": "case-016",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "事业",
@@ -344,7 +408,11 @@
    "ti_yong_relation": "未知",
    "title": "南蒯坤之比（左传昭公十二年）",
    "id": "case-017",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "决策",
@@ -364,7 +432,11 @@
    "ti_yong_relation": "未知",
    "title": "宋伐郑晋筮救郑泰之需（左传哀公九年）",
    "id": "case-018",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "综合",
@@ -384,7 +456,11 @@
    "ti_yong_relation": "未知",
    "title": "庄叔筮叔孙豹明夷之谦（左传昭公五年）",
    "id": "case-019",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "category": "决策",
@@ -404,7 +480,11 @@
    "ti_yong_relation": "未知",
    "title": "孔成子屯之比（左传昭公七年）",
    "id": "case-020",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
   },
   {
    "title": "女生问与前任能否复合",
@@ -424,7 +504,11 @@
    "source_type": "现代案例",
    "credibility": "中：过程与应验齐全，但为站点自述、无第三方核实",
    "id": "case-021",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "求职者问面试结果",
@@ -444,7 +528,11 @@
    "source_type": "现代案例",
    "credibility": "中：数字起卦可复算，应验为站点自述",
    "id": "case-022",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "母亲问儿子突发高烧",
@@ -464,7 +552,11 @@
    "source_type": "现代案例",
    "credibility": "中：细节完整，但属事后复盘式自述",
    "id": "case-023",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "问对方是否真心喜欢自己",
@@ -484,7 +576,11 @@
    "source_type": "教学示例",
    "credibility": "低：教学场景，未交代真实后续",
    "id": "case-024",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "问跳槽新工作是否值得去",
@@ -504,7 +600,11 @@
    "source_type": "教学示例",
    "credibility": "低：教学示例，无应验记录",
    "id": "case-025",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "问短期小额投资能否盈利",
@@ -524,7 +624,11 @@
    "source_type": "教学示例",
    "credibility": "低：教学示例，无真实交易结果",
    "id": "case-026",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "问自驾长途出行是否平安",
@@ -542,7 +646,11 @@
    "source_type": "教学示例",
    "credibility": "低：静卦教学例，无出行后续",
    "id": "case-027",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "烟厂问次年能否生存盈利",
@@ -562,7 +670,11 @@
    "source_type": "现代案例",
    "credibility": "中：有年份金额与反馈，但为转载旧文、原始出处不明",
    "id": "case-028",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "商店老板问当日营业情况",
@@ -580,7 +692,11 @@
    "source_type": "现代案例",
    "credibility": "低：动爻体用原文片段不全，且为转载旧文",
    "id": "case-029",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "六爻寻遗失U盘方位与时间",
@@ -601,7 +717,11 @@
    "source_type": "现代案例",
    "credibility": "中：卦爻应期地点齐全，但为论文集转述",
    "id": "case-030",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "断联近三月问能否复合",
@@ -622,7 +742,11 @@
    "source_type": "现代案例",
    "credibility": "低：站点称实战例，无原始排盘截图核验",
    "id": "case-031",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "学员占考研能否过线",
@@ -640,7 +764,11 @@
    "source_type": "现代案例",
    "credibility": "低：未给本卦变卦动爻，无法复核排盘",
    "id": "case-032",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "占省考笔试结果",
@@ -658,7 +786,11 @@
    "source_type": "现代案例",
    "credibility": "低：未给完整卦象，仅有爻位片段",
    "id": "case-033",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "投资项目能否赚钱",
@@ -678,7 +810,11 @@
    "source_type": "现代案例",
    "credibility": "低：站方称现代例由规则库推演整理",
    "id": "case-034",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "欠款能否追回",
@@ -696,7 +832,11 @@
    "source_type": "现代案例",
    "credibility": "低：站方称现代例由规则库推演整理",
    "id": "case-035",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "面试能否通过",
@@ -714,7 +854,11 @@
    "source_type": "现代案例",
    "credibility": "低：站方称现代例由规则库推演整理",
    "id": "case-036",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "创业能否成功",
@@ -732,7 +876,11 @@
    "source_type": "现代案例",
    "credibility": "低：站方称现代例由规则库推演整理",
    "id": "case-037",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "B"
   },
   {
    "title": "两个Offer跳槽留守总卦",
@@ -752,7 +900,11 @@
    "source_type": "教学示例",
    "credibility": "低：作者明示人物细节虚构，仅作演示",
    "id": "case-038",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "手机落在咖啡馆能否找回",
@@ -772,7 +924,11 @@
    "source_type": "教学示例",
    "credibility": "低：脚本演示卦，无实际寻获记录",
    "id": "case-039",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
   },
   {
    "title": "婚戒在家不见寻方位",
@@ -792,7 +948,1169 @@
    "source_type": "教学示例",
    "credibility": "低：脚本演示卦，无实际寻获记录",
    "id": "case-040",
-   "relation_note": ""
+   "relation_note": "",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "C"
+  },
+  {
+   "id": "case-041",
+   "title": "田姓起屋占（梅花卷二屋宅占诀）",
+   "method": "梅花",
+   "category": "综合",
+   "question_type": "吉凶",
+   "hexagram": "水风井",
+   "changed": "地风升",
+   "moving_lines": [
+    5
+   ],
+   "ti_yong_relation": "用生体",
+   "judgment_points": "体巽木得用坎水生，互兑克木得离制金，断居能发旺、多口舌，二十九年后屋毁。",
+   "outcome": "原文记其断语与年数，未记二十九年后实际验证。",
+   "outcome_tendency": "先成后阻",
+   "source_url": "https://taiyi.me/book/index?id=7223819848162488417",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "二十九年后屋毁；亥子、寅卯年月进益",
+   "direction_hint": "",
+   "person_hint": "田姓起屋者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-042",
+   "title": "王姓起屋占（梅花卷二屋宅占诀）",
+   "method": "梅花",
+   "category": "综合",
+   "question_type": "吉凶",
+   "hexagram": "雷火丰",
+   "changed": "震为雷",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "体生用",
+   "judgment_points": "体震木生用离火泄气，互兑克体，断破耗资财、多女子是非，二十二年复为火焚。",
+   "outcome": "原文记其断语，未记二十二年后实际验证。",
+   "outcome_tendency": "凶",
+   "source_url": "https://taiyi.me/book/index?id=7223819848162488417",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "二十二年后火焚；火年月主损失",
+   "direction_hint": "",
+   "person_hint": "王姓起屋者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-043",
+   "title": "韩姓起屋占（梅花卷二屋宅占诀）",
+   "method": "梅花",
+   "category": "综合",
+   "question_type": "吉凶",
+   "hexagram": "风雷益",
+   "changed": "风泽中孚",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "比和",
+   "judgment_points": "体巽与用震比和，互艮坤、变兑克体，断有官讼病患，三十一年后遇申酉年屋毁。",
+   "outcome": "原文记其断语，未记三十一年后实际验证。",
+   "outcome_tendency": "先成后阻",
+   "source_url": "https://taiyi.me/book/index?id=7223819848162488417",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "酉年月官讼；三十一年后申酉年屋毁",
+   "direction_hint": "",
+   "person_hint": "韩姓起屋者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-044",
+   "title": "笼盛物占（梅花卷三观物用易例）",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "地天泰",
+   "changed": "地风升",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "体生用",
+   "judgment_points": "初爻拔茅茹之辞，互震青、兑黄根，断笼中为连根草木，色青根黄。",
+   "outcome": "开视果为新采连根草木。",
+   "outcome_tendency": "平",
+   "source_url": "https://www.cnddy.com/975.html",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-045",
+   "title": "钟覆物占（梅花卷三观物用易例）",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "火风鼎",
+   "changed": "雷风恒",
+   "moving_lines": [
+    6
+   ],
+   "ti_yong_relation": "体生用",
+   "judgment_points": "鼎玉铉之辞，互乾兑圆而毁，断覆物色白贵重而有破缺。",
+   "outcome": "开视乃玉绦环，果然已破。",
+   "outcome_tendency": "平",
+   "source_url": "https://www.cnddy.com/975.html",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-046",
+   "title": "天水讼求财占（梅花卷三）",
+   "method": "梅花",
+   "category": "财运",
+   "question_type": "成不成",
+   "hexagram": "天水讼",
+   "changed": "天泽履",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "体生用",
+   "judgment_points": "体乾金生用坎水泄气，互离火克金，断求财落空，反有酒食消耗。",
+   "outcome": "其日午时客来食去酒，自行消耗。",
+   "outcome_tendency": "凶",
+   "source_url": "https://www.cnddy.com/975.html",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "其日午时",
+   "direction_hint": "",
+   "person_hint": "客来食酒者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-047",
+   "title": "泽天夬断破瓷碟（梅花卷三变卦式）",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "泽天夬",
+   "changed": "兑为泽",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "比和",
+   "judgment_points": "体用互皆金，兑主毁折，断所问非金属而是石瓷类破损之物。",
+   "outcome": "原文断为破磁碟，未记开视验证过程。",
+   "outcome_tendency": "平",
+   "source_url": "https://www.cnddy.com/975.html",
+   "source_type": "古籍",
+   "credibility": "古籍记载，断物示例",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-048",
+   "title": "天泽履断铁器（梅花卷三变卦式）",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "天泽履",
+   "changed": "乾为天",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "比和",
+   "judgment_points": "体用皆金，互见木火锻炼，断所问为铁器之物。",
+   "outcome": "原文只记断语，未记验证过程。",
+   "outcome_tendency": "平",
+   "source_url": "https://www.cnddy.com/975.html",
+   "source_type": "古籍",
+   "credibility": "古籍记载，断物示例",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-049",
+   "title": "成季将生大有之乾（左传闵公二年）",
+   "method": "周易",
+   "category": "综合",
+   "question_type": "吉凶",
+   "hexagram": "火天大有",
+   "changed": "乾为天",
+   "moving_lines": [
+    5
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "离变乾，同复于父，敬如君所，断新生子为公室辅。",
+   "outcome": "生而手有友字，名友，后为季氏始祖、鲁之辅。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "新生子季友",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-050",
+   "title": "秦伯伐晋遇蛊（左传僖公十五年）",
+   "method": "周易",
+   "category": "决策",
+   "question_type": "吉凶",
+   "hexagram": "山风蛊",
+   "changed": "未知",
+   "moving_lines": [],
+   "ti_yong_relation": "未知",
+   "judgment_points": "贞风悔山，秋风落山木之实，断三败之后必获晋君，涉河侯车败。",
+   "outcome": "战于韩原，秦获晋惠公以归。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "秋、韩原之战",
+   "direction_hint": "",
+   "person_hint": "晋惠公",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-051",
+   "title": "晋楚鄢陵遇复（左传成公十六年）",
+   "method": "周易",
+   "category": "决策",
+   "question_type": "吉凶",
+   "hexagram": "地雷复",
+   "changed": "未知",
+   "moving_lines": [],
+   "ti_yong_relation": "未知",
+   "judgment_points": "史断南国蹙，射其元王中厥目，国蹙王伤不败何待。",
+   "outcome": "战中楚共王被射中目，楚军败退。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "南方楚国",
+   "person_hint": "楚共王",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-052",
+   "title": "晋成公归乾之否（国语周语）",
+   "method": "周易",
+   "category": "事业",
+   "question_type": "吉凶",
+   "hexagram": "乾为天",
+   "changed": "天地否",
+   "moving_lines": [
+    1,
+    2,
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "乾下变坤，天地不交，断配而不终、君三出焉，后来者必周子。",
+   "outcome": "后厉公乱，周子立为悼公。",
+   "outcome_tendency": "平",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "晋成公、悼公",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-053",
+   "title": "重耳亲筮贞屯悔豫皆八（国语晋语四）",
+   "method": "周易",
+   "category": "事业",
+   "question_type": "成不成",
+   "hexagram": "水雷屯",
+   "changed": "雷地豫",
+   "moving_lines": [],
+   "ti_yong_relation": "未知",
+   "judgment_points": "筮史言闭而不通，司空季子据屯豫皆利建侯、文武具，断必得晋国。",
+   "outcome": "重耳归晋为文公，后成霸业。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "晋公子重耳",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-054",
+   "title": "董因筮重耳济河泰之八（国语晋语四）",
+   "method": "周易",
+   "category": "出行",
+   "question_type": "成不成",
+   "hexagram": "地天泰",
+   "changed": "未知",
+   "moving_lines": [],
+   "ti_yong_relation": "未知",
+   "judgment_points": "天地配亨小往大来，小往指子圉、大来指文公，断济河必成且霸诸侯。",
+   "outcome": "重耳济河，令狐等邑降，后即位称霸。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B77",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "晋公子重耳",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-055",
+   "title": "全寅筮英宗北狩乾之复",
+   "method": "周易",
+   "category": "事业",
+   "question_type": "何时",
+   "hexagram": "乾为天",
+   "changed": "地雷复",
+   "moving_lines": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "独初爻不变，断明秋驾还，九年之后复辟。",
+   "outcome": "后皆如其言，英宗还朝并复辟。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "明秋还，九年后复辟",
+   "direction_hint": "",
+   "person_hint": "明英宗",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-056",
+   "title": "赵辅和筮父病乾之晋",
+   "method": "周易",
+   "category": "健康",
+   "question_type": "吉凶",
+   "hexagram": "乾为天",
+   "changed": "火地晋",
+   "moving_lines": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "乾为天为父，变晋为游魂，父魂游于天，私断其父必死。",
+   "outcome": "其父果死，如其言。",
+   "outcome_tendency": "凶",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "病者之父",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-057",
+   "title": "王诸将应举乾之观",
+   "method": "周易",
+   "category": "学业",
+   "question_type": "成不成",
+   "hexagram": "乾为天",
+   "changed": "风地观",
+   "moving_lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "观国之光本吉，然群阴变至四不及五君位，断此行不至京而回。",
+   "outcome": "至东京遇安禄山反，乃奔归，未得应举。",
+   "outcome_tendency": "凶",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "应举者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-058",
+   "title": "令狐策梦冰上坤初爻",
+   "method": "周易",
+   "category": "感情",
+   "question_type": "吉凶",
+   "hexagram": "坤为地",
+   "changed": "地雷复",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "冰上阳冰下阴，阴阳事、士如归妻，断当为人作媒，冰泮而媒成。",
+   "outcome": "原文记索紞占梦之断，未记媒成后续。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "冰泮之时",
+   "direction_hint": "",
+   "person_hint": "冰下之人",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-059",
+   "title": "王春韩陵战坤三爻",
+   "method": "周易",
+   "category": "决策",
+   "question_type": "何时",
+   "hexagram": "坤为地",
+   "changed": "地山谦",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "坤属未土，时发则克，始虽无成终必胜，断至未时大捷并以子为质。",
+   "outcome": "至未时贼果大败。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "未时",
+   "direction_hint": "",
+   "person_hint": "齐神武军",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-060",
+   "title": "卫青少时屯初爻",
+   "method": "周易",
+   "category": "事业",
+   "question_type": "吉凶",
+   "hexagram": "水雷屯",
+   "changed": "水地比",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "筮者断官至封侯，卫青自笑人奴得免笞骂足矣。",
+   "outcome": "后拜大将军，封侯。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "卫青",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-061",
+   "title": "石勒微时屯三爻",
+   "method": "周易",
+   "category": "综合",
+   "question_type": "吉凶",
+   "hexagram": "水雷屯",
+   "changed": "水火既济",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "断即有大难，赖鹿得脱。",
+   "outcome": "果为游军所囚，群鹿傍道，军人竞逐，勒得免。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "石勒",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-062",
+   "title": "管辂筮雨期屯上爻",
+   "method": "周易",
+   "category": "综合",
+   "question_type": "何时",
+   "hexagram": "水雷屯",
+   "changed": "风雷益",
+   "moving_lines": [
+    6
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "屯极必解，涟如雨甚之象，断今夕当雨，并举外应为证。",
+   "outcome": "黄昏雷动，入夜大雨如倾。",
+   "outcome_tendency": "平",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "今夕",
+   "direction_hint": "",
+   "person_hint": "少女、阴鸟外应",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-063",
+   "title": "武攸绪蒙三爻避女祸",
+   "method": "周易",
+   "category": "决策",
+   "question_type": "吉凶",
+   "hexagram": "山水蒙",
+   "changed": "山风蛊",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "遇蒙三爻知有女祸，固辞王封愿隐居，后复召亦祈还山。",
+   "outcome": "武氏之祸起，惟攸绪不及。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "武攸绪",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-064",
+   "title": "谢夷吾讼二爻案乌程长",
+   "method": "周易",
+   "category": "事业",
+   "question_type": "吉凶",
+   "hexagram": "天水讼",
+   "changed": "天地否",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "不克讼，不须庭鞠，患至自取亡，断其长当死非刑所加，故不收。",
+   "outcome": "月余驿马报乌程长暴卒。",
+   "outcome_tendency": "凶",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "月余",
+   "direction_hint": "",
+   "person_hint": "乌程长",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-065",
+   "title": "尔朱荣攻河内比二爻",
+   "method": "周易",
+   "category": "决策",
+   "question_type": "何时",
+   "hexagram": "水地比",
+   "changed": "坎为水",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "水为土掩，坤体在未，断未时必克，时至鼓之。",
+   "outcome": "将士腾跃，即使克陷河内。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "未时",
+   "direction_hint": "",
+   "person_hint": "尔朱荣军",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-066",
+   "title": "僧德音借锄小畜五爻",
+   "method": "周易",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "风天小畜",
+   "changed": "山天大畜",
+   "moving_lines": [
+    5
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "乾为阳金、巽为长木，爻辞言邻，巽方东南，断东邻借锄。",
+   "outcome": "执锄出与之，开门果然。",
+   "outcome_tendency": "平",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "东南、东邻",
+   "person_hint": "扣门借物者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-067",
+   "title": "士子乡闱履四爻",
+   "method": "周易",
+   "category": "学业",
+   "question_type": "成不成",
+   "hexagram": "天泽履",
+   "changed": "风泽中孚",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "虎者虎榜也，断决中而名稍后。",
+   "outcome": "果中锁榜，名次稍后。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "应试士子",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-068",
+   "title": "李士谦泰三爻散财",
+   "method": "周易",
+   "category": "财运",
+   "question_type": "吉凶",
+   "hexagram": "地天泰",
+   "changed": "地泽临",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "无平不陂、多藏厚亡，断隋祚暂平不久即陂，宜散财避祸。",
+   "outcome": "乃散粟焚券，贫约自甘。",
+   "outcome_tendency": "先成后阻",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "李士谦",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-069",
+   "title": "周文育大有三爻",
+   "method": "周易",
+   "category": "财运",
+   "question_type": "二选一",
+   "hexagram": "火天大有",
+   "changed": "火泽睽",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "北下不过令长，南入则为公侯，离为南方，并断暴得银二千两为验。",
+   "outcome": "其夕博胜得银二千两，投陈霸先以军功封侯。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "其夕得银",
+   "direction_hint": "南方",
+   "person_hint": "周文育",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-070",
+   "title": "商人谦初爻同行获利",
+   "method": "周易",
+   "category": "财运",
+   "question_type": "吉凶",
+   "hexagram": "地山谦",
+   "changed": "地火明夷",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "断此行有两姓俱名谦者与偕，大获财利。",
+   "outcome": "果与孙、李二人同行，一名谦一名守谦，获利数倍而归。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "同行二谦",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-071",
+   "title": "温峤女筮婚大过二爻",
+   "method": "周易",
+   "category": "感情",
+   "question_type": "成不成",
+   "hexagram": "泽风大过",
+   "changed": "泽山咸",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "女善筮，卜得大过二爻，心知求婚者即温峤本人。",
+   "outcome": "婚后女笑言固疑是老奴，果如所卜。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "温峤与其妻",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-072",
+   "title": "卜远出颐四爻舟行遇盗",
+   "method": "周易",
+   "category": "出行",
+   "question_type": "吉凶",
+   "hexagram": "山雷颐",
+   "changed": "火雷噬嗑",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "筮者断从水必不利，其人不信。",
+   "outcome": "舟行半路遇盗，罄劫而回。",
+   "outcome_tendency": "凶",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "水路",
+   "person_hint": "远出者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-073",
+   "title": "裴行俭习坎初爻移营避水",
+   "method": "周易",
+   "category": "出行",
+   "question_type": "吉凶",
+   "hexagram": "坎为水",
+   "changed": "水泽节",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "袖传一卦遇习坎初，主有大水不利，令移营就崇岗。",
+   "outcome": "比夜风雨暴至，前营地水深丈余。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "当夜",
+   "direction_hint": "",
+   "person_hint": "裴行俭军",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-074",
+   "title": "梁嬴母孕咸四爻",
+   "method": "周易",
+   "category": "健康",
+   "question_type": "吉凶",
+   "hexagram": "泽山咸",
+   "changed": "水山蹇",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "艮兑合体，憧憧两象，断将生一男一女，男为人臣女为人妾。",
+   "outcome": "及生果然，一男一女。",
+   "outcome_tendency": "平",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "新生男女",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-075",
+   "title": "失牛无妄三爻",
+   "method": "周易",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "天雷无妄",
+   "changed": "天火同人",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "三变离，离南方之卦，教往南方求之。",
+   "outcome": "果于南方得牛。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "南方",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-076",
+   "title": "失鹰大畜二爻",
+   "method": "周易",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "山天大畜",
+   "changed": "山火贲",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "说輹止而不飞，变离映草木，断鹰在东北三十里濼西榆上。",
+   "outcome": "往求之，果得鹰。",
+   "outcome_tendency": "吉",
+   "source_url": "https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93%E7%AD%AE%E8%BF%B0_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B78",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "东北三十里榆树上",
+   "person_hint": "",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-077",
+   "title": "自占婚明夷之丰（增删卜易婚姻章）",
+   "method": "六爻",
+   "category": "感情",
+   "question_type": "何时",
+   "hexagram": "地火明夷",
+   "changed": "雷火丰",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "丑官持世临破，动化财爻回头生，断明岁丑年定逢佳偶。",
+   "outcome": "果次年四月得配良姻。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://shuyuan.zhiming.life/read/%E5%A2%9E%E5%88%A0%E5%8D%9C%E6%98%93/89",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "次年丑年四月",
+   "direction_hint": "",
+   "person_hint": "自占婚者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-078",
+   "title": "自占婚恒之鼎（增删卜易婚姻章）",
+   "method": "六爻",
+   "category": "感情",
+   "question_type": "成不成",
+   "hexagram": "雷风恒",
+   "changed": "火风鼎",
+   "moving_lines": [
+    6
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "酉官持世，戌财动生世，世应相生，断明日出空求之必允。",
+   "outcome": "果次日巳时允婚，夫妇白头、儿女成行。",
+   "outcome_tendency": "吉",
+   "source_url": "https://shuyuan.zhiming.life/read/%E5%A2%9E%E5%88%A0%E5%8D%9C%E6%98%93/89",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "次日巳时",
+   "direction_hint": "",
+   "person_hint": "自占婚者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-079",
+   "title": "女家代占婚临之既济（增删卜易婚姻章）",
+   "method": "六爻",
+   "category": "感情",
+   "question_type": "成不成",
+   "hexagram": "地泽临",
+   "changed": "水火既济",
+   "moving_lines": [
+    2,
+    3,
+    5
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "旺官持世婚可成，然财被回头克，男女不能相合，断婚成亦有变。",
+   "outcome": "聘定于四月，未成婚被贼兵劫去。",
+   "outcome_tendency": "先成后阻",
+   "source_url": "https://shuyuan.zhiming.life/read/%E5%A2%9E%E5%88%A0%E5%8D%9C%E6%98%93/89",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "四月、巳月",
+   "direction_hint": "",
+   "person_hint": "待嫁女子",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-080",
+   "title": "妇占夫妻不和需之大过（增删卜易婚姻章）",
+   "method": "六爻",
+   "category": "感情",
+   "question_type": "吉凶",
+   "hexagram": "水天需",
+   "changed": "泽风大过",
+   "moving_lines": [
+    1,
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "子孙持世克夫，应爻作合主夫有外遇，断生离必矣。",
+   "outcome": "次年寅月休妻，六月娶其情好者。",
+   "outcome_tendency": "凶",
+   "source_url": "https://shuyuan.zhiming.life/read/%E5%A2%9E%E5%88%A0%E5%8D%9C%E6%98%93/89",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "次年寅月、六月",
+   "direction_hint": "",
+   "person_hint": "其夫与外遇者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-081",
+   "title": "借贷得晋卦（增删卜易求财章）",
+   "method": "六爻",
+   "category": "财运",
+   "question_type": "成不成",
+   "hexagram": "火地晋",
+   "changed": "未知",
+   "moving_lines": [],
+   "ti_yong_relation": "未知",
+   "judgment_points": "兄持世本无财，喜卯日财星、应爻旺生世，断明日必获。",
+   "outcome": "果得财，应辰日世动逢合。",
+   "outcome_tendency": "吉",
+   "source_url": "https://guoxue.app/zh-CN/library/classics/liuyao/zengshan-buyi/071",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "明日、辰日",
+   "direction_hint": "",
+   "person_hint": "借贷者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-082",
+   "title": "求财既济之涣（增删卜易求财章）",
+   "method": "六爻",
+   "category": "财运",
+   "question_type": "何时",
+   "hexagram": "水火既济",
+   "changed": "风水涣",
+   "moving_lines": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "兄临世日月破不克变财，日月作财冲世，应空冲实，断明日送财。",
+   "outcome": "果于次日送来。",
+   "outcome_tendency": "吉",
+   "source_url": "https://guoxue.app/zh-CN/library/classics/liuyao/zengshan-buyi/071",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "次日戊午",
+   "direction_hint": "",
+   "person_hint": "送财者",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-083",
+   "title": "占子近病恒之解（增删卜易疾病章）",
+   "method": "六爻",
+   "category": "健康",
+   "question_type": "吉凶",
+   "hexagram": "雷风恒",
+   "changed": "雷水解",
+   "moving_lines": [
+    3
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "鬼变子孙夭折之兆，幸子孙临旬空，断近病即愈、难过午年。",
+   "outcome": "出空日愈，辰年占至午年痘症而死。",
+   "outcome_tendency": "先成后阻",
+   "source_url": "https://www.yixiangqiankun.com/zh-tw/20377.htm",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "出空日愈；午年危",
+   "direction_hint": "",
+   "person_hint": "病子",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-084",
+   "title": "占母在外旅之艮（增删卜易行人章）",
+   "method": "六爻",
+   "category": "出行",
+   "question_type": "何时",
+   "hexagram": "火山旅",
+   "changed": "艮为山",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "未知",
+   "judgment_points": "用神伏藏受克，六合变冲，断母不来；问归期不以平安断。",
+   "outcome": "后果不来，在外平安。",
+   "outcome_tendency": "平",
+   "source_url": "https://www.yixiangqiankun.com/19654.htm",
+   "source_type": "古籍",
+   "credibility": "古籍记载，事后记录",
+   "timing_hint": "",
+   "direction_hint": "",
+   "person_hint": "在外之母",
+   "credibility_level": "A"
+  },
+  {
+   "id": "case-085",
+   "title": "朋友办交警队工作巽之小畜",
+   "method": "梅花",
+   "category": "事业",
+   "question_type": "成不成",
+   "hexagram": "巽为风",
+   "changed": "风天小畜",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "比和",
+   "judgment_points": "体用皆巽比和，变乾临申月未最旺，断酉月寅卯日左右能上班。",
+   "outcome": "后来果然在九月十九、二十日前后上班。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "中：有日期与反馈，为作者自述",
+   "timing_hint": "酉月寅卯日",
+   "direction_hint": "",
+   "person_hint": "求职朋友",
+   "credibility_level": "B"
+  },
+  {
+   "id": "case-086",
+   "title": "四名学生离家出走大畜之小畜",
+   "method": "梅花",
+   "category": "综合",
+   "question_type": "寻物方位",
+   "hexagram": "山天大畜",
+   "changed": "风天小畜",
+   "moving_lines": [
+    5
+   ],
+   "ti_yong_relation": "用生体",
+   "judgment_points": "体乾得用艮生，乾为西北、铁路，断坐火车往西北，丑时可找到。",
+   "outcome": "在佳木斯车站截住孩子，凌晨一时领回。",
+   "outcome_tendency": "吉",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "中：过程与反馈齐全，为作者自述",
+   "timing_hint": "丑时、凌晨一时",
+   "direction_hint": "西北方车站",
+   "person_hint": "离家学生",
+   "credibility_level": "B"
+  },
+  {
+   "id": "case-087",
+   "title": "公司被盗兑之困破案",
+   "method": "梅花",
+   "category": "综合",
+   "question_type": "何时",
+   "hexagram": "兑为泽",
+   "changed": "泽水困",
+   "moving_lines": [
+    1
+   ],
+   "ti_yong_relation": "比和",
+   "judgment_points": "主卦比和，变卦坎水生体，断案可破，盗者面黑体瘦个不高，亥子日限。",
+   "outcome": "十九日经理认出形貌相符者，搜出备用钥匙，确认为小偷。",
+   "outcome_tendency": "吉",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "中：有日期人物特征与反馈，为作者自述",
+   "timing_hint": "亥、子日",
+   "direction_hint": "西方外应",
+   "person_hint": "面黑体瘦个不高者",
+   "credibility_level": "B"
+  },
+  {
+   "id": "case-088",
+   "title": "朋友驾驶证丢失未济之晋",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "火水未济",
+   "changed": "火地晋",
+   "moving_lines": [
+    2
+   ],
+   "ti_yong_relation": "用克体",
+   "judgment_points": "体离受用坎克主被偷，变卦用生体，断次日中午前可找回。",
+   "outcome": "次日中午煤厂老板捡到送回。",
+   "outcome_tendency": "先阻后成",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "中：有反馈，为作者自述",
+   "timing_hint": "次日中午",
+   "direction_hint": "",
+   "person_hint": "捡证者",
+   "credibility_level": "B"
+  },
+  {
+   "id": "case-089",
+   "title": "朋友摩托车丢失蛊之升",
+   "method": "梅花",
+   "category": "寻物",
+   "question_type": "寻物方位",
+   "hexagram": "山风蛊",
+   "changed": "地风升",
+   "moving_lines": [
+    6
+   ],
+   "ti_yong_relation": "体克用",
+   "judgment_points": "体巽克用艮，用临月建体临日建，得日不出日，断当日申时前找到。",
+   "outcome": "当日未时在东北方向农田里找到。",
+   "outcome_tendency": "吉",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "中：有时间方位反馈，为作者自述",
+   "timing_hint": "当日未时",
+   "direction_hint": "东北方向农田",
+   "person_hint": "",
+   "credibility_level": "B"
+  },
+  {
+   "id": "case-090",
+   "title": "二姐问子高考姤之巽",
+   "method": "梅花",
+   "category": "学业",
+   "question_type": "成不成",
+   "hexagram": "天风姤",
+   "changed": "巽为风",
+   "moving_lines": [
+    4
+   ],
+   "ti_yong_relation": "用克体",
+   "judgment_points": "体巽虽受用乾克，然体临日建得月生、变卦比和得年建，断明年考上且成绩好。",
+   "outcome": "原文只记断语，未记高考实际结果。",
+   "outcome_tendency": "吉",
+   "source_url": "https://www.ydygdl.com/a/liuyaoyuce/2024/0610/35053.html",
+   "source_type": "现代案例",
+   "credibility": "低：作者自述，未给应验结果",
+   "timing_hint": "明年",
+   "direction_hint": "",
+   "person_hint": "考生",
+   "credibility_level": "B"
   }
  ]
 }
