@@ -6,7 +6,7 @@
 降调(重采样)、放慢、低通与轻混响,调成苍老沉稳。Kokoro-82M(Apache-2.0)
 有中文男声 zm_yunjian,但量化模型约 88MB+音色包、中文音色评级低,塞进
 Win11 免安装包体积与兼容风险大,未采用。无 Piper 模型时前端默认用本机
-中文男声离线自调(语速0.85/音调0.75),同样不联网。
+中文男声离线自调(语速0.82/音调0.72,句间停顿);本机只有女声时前端自动改走云健男声/Piper,不拿女声当老道士。
 """
 import io
 import math
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 MODEL_DIR = ROOT / "data" / "tts"
-PITCH_FACTOR = 0.72   # 降调:女声基频压到老年男声区间
+PITCH_FACTOR = 0.60   # 降调(T-012.21 加大):huayan 女声基频压到老年男声区间,0.72 仍像女声
 ECHO_DELAY_MS = 90
 ECHO_GAIN = 0.12
 
@@ -59,7 +59,7 @@ def postprocess_wav(wav_bytes, pitch_factor=PITCH_FACTOR):
         a = samples[min(j, len(samples) - 1)]
         b = samples[min(j + 1, len(samples) - 1)]
         v = a + (b - a) * frac
-        prev = prev + 0.55 * (v - prev)  # 一阶低通,去尖亮
+        prev = prev + 0.42 * (v - prev)  # 一阶低通(T-012.21 加强),去尖亮、添沙哑厚重
         out.append(prev)
     delay = int(rate * ECHO_DELAY_MS / 1000)
     mixed = []

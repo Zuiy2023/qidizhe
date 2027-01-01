@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/style.css">
 <link rel="preload" as="image" href="/static/coin-face.svg">
 <link rel="preload" as="image" href="/static/coin-back.svg">
+<link rel="preload" as="image" href="/static/shell.svg">
 </head>
 <body>
 <main class="container">
@@ -18,7 +19,7 @@
     <div class="bubble" id="bubble" hidden><p class="opening" id="opening"></p></div>
     <div class="coin-stage" id="coinStage" hidden aria-live="polite">
       <div class="toss-zone" id="tossZone">
-        <div class="shell" id="shell" aria-hidden="true"><i></i></div>
+        <img class="shell" id="shell" src="/static/shell.svg" onerror="this.onerror=null;this.src='/static/shell.png'" alt="" aria-hidden="true" draggable="false">
         <div class="coins" id="coins"></div>
         <div class="coin-shadows" id="coinShadows" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
@@ -40,17 +41,10 @@
   </section>
   <div class="voice-bar">
     <button type="button" id="ttsToggle" aria-pressed="true">语音播报:开</button>
-    <label class="voice-pick">音色
-      <select id="ttsVoiceMode" aria-label="选择播报音色">
-        <option value="taoist" selected>老道士(离线自调·默认)</option>
-        <option value="piper">老道士(开源Piper离线·需下载模型)</option>
-        <option value="edge">老道士(开源男声·联网可选)</option>
-        <option value="default">默认音色</option>
-      </select>
-    </label>
+    <button type="button" id="ttsPreview">试听老道士</button>
     <button type="button" id="ttsStop">停止朗读</button>
   </div>
-  <p class="meta voice-note" id="ttsVoiceNote">默认离线自调:本机中文男声放慢压低,不联网。</p>
+  <p class="meta voice-note" id="ttsVoiceNote">老道士音色:低沉苍老、慢速停顿,离线优先,确保男声。</p>
   <section id="panel" hidden>
     <p class="ask" id="ask"></p>
     <input id="question" maxlength="200" placeholder="说出您心中疑惑">
@@ -63,7 +57,7 @@
   <section id="result"></section>
   <div class="btns"><button id="againBtn" hidden>再来一局</button></div>
   <section id="historyBox"></section>
-  <footer>周易铜钱卦 + 梅花易数(时间+字数)双卦结合,AI 只综合不改卦。卦辞爻辞为通行本《周易》原文,白话为辅助理解。结果仅供娱乐学习,不作决策依据。场景与开元通宝(铜绿色包浆)为写实风格生成图片。数据回流默认开启、不同意可关闭,详见仓库《数据与免责说明》。</footer>
+  <footer>周易铜钱卦 + 梅花易数(时间+字数)双卦结合,AI 只综合不改卦。卦辞爻辞为通行本《周易》原文,白话为辅助理解。结果仅供娱乐学习,不作决策依据。场景、开元通宝(铜绿色包浆)与龟甲为写实风格生成图片。数据回流默认开启、不同意可关闭,详见仓库《数据与免责说明》。</footer>
 </main>
 <script src="/static/script.js"></script>
 </body>

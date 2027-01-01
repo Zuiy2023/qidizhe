@@ -8,98 +8,145 @@ const countChars = q => [...q].filter(c => /[\p{L}\p{N}]/u.test(c)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ===== 语音交互(T-012.17 识别+播报;T-012.18 老道士音色) =====
-// 音色三档:edge=开源 edge-tts 云健沉稳男声(联网,后端 /api/tts,失败回落离线);
-// taoist=浏览器离线挑选中文男声+放慢压低;default=浏览器默认。
+// 只有一种老道士音色(T-012.21 用户定):低沉苍老、慢速停顿。离线优先——
+// 本机确认男声压低放慢 → 开源 Piper 离线降调 → 云健男声(联网)→ 未标注/女声大幅压低兜底。
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const TTS_OK = "speechSynthesis" in window;
 let ttsOn = localStorage.getItem("qidizhe-tts") !== "off";
-let ttsMode = localStorage.getItem("qidizhe-tts-mode") || "taoist";
-if (!["edge", "piper", "taoist", "default"].includes(ttsMode)) ttsMode = "taoist";
 let ttsAudio = null, ttsSeq = 0;
-const MALE_HINTS = ["yunjian", "yunyang", "yunxi", "yunfeng", "kangkang",
-  "云健", "云扬", "云希", "云枫", "康康", "male", "男"];
-const FEMALE_HINTS = ["xiaoxiao", "xiaoyi", "xiaobei", "xiaoni", "yaoyao",
-  "huihui", "晓晓", "晓伊", "瑶瑶", "慧慧", "female", "女"];
+// 男声/女声名单(T-012.21):微软云系男声/晓系女声、Windows 康康/慧慧瑶瑶、
+// Apple 李牧/玉树男声与婷婷/美佳/善怡女声、港台云哲/曉臻等。先判女声再判男声,
+// 避免 "female" 含 "male" 误判;旧逻辑在本机只有女声时也会选女声,是女声播报的根源。
+const MALE_VOICES = [
+  ["yunjian", 60], ["yunyang", 58], ["yunfeng", 56], ["yunhao", 54],
+  ["kangkang", 52], ["yunxi", 48], ["yunye", 46], ["yunjhe", 44],
+  ["wanlung", 42], ["danny", 40], ["li-mu", 44], ["limu", 44],
+  ["yu-shu", 42], ["yushu", 42], ["yunxia", 30],
+  ["云健", 60], ["云扬", 58], ["云枫", 56], ["云皓", 54], ["康康", 52],
+  ["云希", 48], ["云野", 46], ["云哲", 44], ["云夏", 30],
+  ["男声", 50], ["男性", 50], [" male", 50], ["_male", 50], ["-male", 50]];
+const FEMALE_HINTS = ["xiaoxiao", "xiaoyi", "xiaochen", "xiaohan", "xiaomeng",
+  "xiaomo", "xiaorui", "xiaoshuang", "xiaoxuan", "xiaoyan", "xiaoyou",
+  "xiaozhen", "xiaobei", "xiaoni", "xiaoya", "huayan", "hsiaochen",
+  "hsiaoyu", "yating", "hiugaai", "hiumaan", "tingting", "ting-ting",
+  "meijia", "mei-jia", "sinji", "sin-ji", "huihui", "yaoyao", "female",
+  "晓晓", "晓伊", "晓辰", "晓涵", "晓梦", "晓墨", "晓睿", "晓双", "晓萱",
+  "晓颜", "晓悠", "晓甄", "晓北", "晓妮", "小雅", "花颜", "婷婷", "美佳",
+  "善怡", "慧慧", "瑶瑶", "女声", "女性", "女"];
+function classifyVoice(v) {
+  const n = (v.name + " " + (v.voiceURI || "")).toLowerCase();
+  if (FEMALE_HINTS.some(h => n.includes(h))) return {gender: "female", score: -100};
+  let best = 0;
+  for (const [hint, sc] of MALE_VOICES) if (n.includes(hint)) best = Math.max(best, sc);
+  if (best) return {gender: "male", score: best};
+  return {gender: "unknown", score: 0};
+}
+// 返回 {voice, gender}:优先确认男声,其次未标注性别;只有女声时 gender=female,
+// 调用方改走云健男声/Piper,绝不直接拿女声当老道士。
 function pickTaoistVoice() {
   const voices = TTS_OK ? speechSynthesis.getVoices() : [];
-  const zh = voices.filter(v => /^zh/i.test(v.lang));
-  if (!zh.length) return null;
-  const score = v => {
-    const n = (v.name + " " + v.lang).toLowerCase();
-    let sc = /zh[-_]cn/i.test(v.lang) ? 2 : 0;
-    if (MALE_HINTS.some(h => n.includes(h))) sc += 10;
-    if (FEMALE_HINTS.some(h => n.includes(h))) sc -= 10;
-    if (/neural|natural|online/i.test(n)) sc += 1;
-    return sc;
-  };
-  return zh.sort((a, b) => score(b) - score(a))[0];
+  const zh = voices.filter(v => /^zh/i.test(v.lang))
+    .map(v => ({voice: v, ...classifyVoice(v),
+      cn: /zh[-_]cn/i.test(v.lang) ? 5 : 0,
+      natural: /neural|natural|online/i.test(v.name) ? 2 : 0}));
+  if (!zh.length) return {voice: null, gender: "none"};
+  const males = zh.filter(x => x.gender === "male")
+    .sort((a, b) => (b.score + b.cn + b.natural) - (a.score + a.cn + a.natural));
+  if (males.length) return males[0];
+  const unknown = zh.filter(x => x.gender === "unknown")
+    .sort((a, b) => (b.cn + b.natural) - (a.cn + a.natural));
+  if (unknown.length) return unknown[0];
+  return {voice: null, gender: "female", femaleName: zh[0].voice.name};
 }
 function ttsLabel() {
   $("ttsToggle").textContent = `语音播报:${ttsOn ? "开" : "关"}`;
   $("ttsToggle").setAttribute("aria-pressed", String(ttsOn));
-  $("ttsVoiceMode").value = ttsMode;
-  const v = pickTaoistVoice();
-  $("ttsVoiceNote").textContent = ttsMode === "edge"
-    ? "联网可选档:edge-tts 云健男声,朗读文本会发到微软语音服务;连不上自动改用离线自调。"
-    : ttsMode === "piper"
-    ? "开源 Piper 离线合成+降调混响自调,不联网;需先运行 tools/download_offline_voice.py 下载模型(~63MB)并安装 piper-tts,未就绪自动改用离线自调。"
-    : ttsMode === "taoist"
-    ? `离线自调老道士音色(默认,不联网):自动挑选本机中文男声${v ? `(当前:${v.name})` : ""}并放慢压低;各设备自带音色不同,效果会有差异。`
-    : "默认音色:浏览器自带中文语音,语速音调不调整。";
+  const pick = pickTaoistVoice();
+  $("ttsVoiceNote").textContent = "老道士音色(只有一种):" + (
+    pick.gender === "male"
+      ? `本机男声「${pick.voice.name}」压低放慢、句间停顿,离线朗读。`
+      : pick.gender === "unknown"
+      ? `本机音色「${pick.voice.name}」未标注性别,优先离线 Piper 降调/云健男声,确保不是女声。`
+      : pick.gender === "female"
+      ? `本机只有女声「${pick.femaleName}」,已避开,改用离线 Piper 降调/云健男声。`
+      : "本机未找到中文音色,改用离线 Piper 降调/云健男声。")
+    + "点「试听」可验证。";
 }
 function stopSpeak() {
   ttsSeq++;
   if (ttsAudio) { ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio = null; }
   if (TTS_OK) speechSynthesis.cancel();
 }
-function speakBrowser(text, taoist) {
-  if (!TTS_OK || !text) return;
+// 老年男声调参(参考公开声学特征):基频低、语速0.8~0.9、句间停顿300~500ms、
+// 气声/沙哑靠降调与慢速模拟。确认男声 pitch0.72/rate0.82;未标注 pitch0.5;
+// 女声仅作全链失败的最后兜底 pitch0.32,确保听感不是女声。
+const TAOIST_PARAMS = {male: {rate: .82, pitch: .72},
+  unknown: {rate: .8, pitch: .5}, female: {rate: .78, pitch: .32}};
+function speakBrowser(text, taoist, pick) {
+  if (!TTS_OK || !text) return false;
+  const seq = ttsSeq;
   const clean = String(text).replace(/【[^】]*】/g, "。").replace(/\s+/g, " ");
-  // 按标点分句逐句朗读,句间自然停顿;老道士档语速0.85/音调0.75
   const parts = clean.split(/(?<=[。！？；，、：])/).filter(x => x.trim());
-  const voice = taoist ? pickTaoistVoice()
-    : speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
-  for (const part of parts) {
-    const u = new SpeechSynthesisUtterance(part.trim());
-    u.lang = "zh-CN";
-    u.rate = taoist ? .85 : 1;
-    u.pitch = taoist ? .75 : 1;
+  const chosen = taoist ? (pick || pickTaoistVoice())
+    : {voice: speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang)), gender: "unknown"};
+  const voice = chosen.voice ||
+    speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
+  if (!voice && !parts.length) return false;
+  const params = taoist ? (TAOIST_PARAMS[chosen.gender] || TAOIST_PARAMS.unknown)
+    : {rate: 1, pitch: 1};
+  let i = 0;
+  const next = () => {
+    if (seq !== ttsSeq || i >= parts.length) return;
+    const part = parts[i++].trim();
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = "zh-CN"; u.rate = params.rate; u.pitch = params.pitch;
     if (voice) u.voice = voice;
+    u.onend = u.onerror = () => {
+      const pause = /[。！？]$/.test(part) ? 380 : /[；：]$/.test(part) ? 260 : 160;
+      setTimeout(next, taoist ? pause : 60);
+    };
     speechSynthesis.speak(u);
-  }
+  };
+  next();
+  return true;
+}
+async function speakViaServer(text, mode, seq) {
+  const r = await fetch("/api/tts", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: String(text).slice(0, 1200), mode})});
+  if (!r.ok) throw new Error("tts " + r.status);
+  const url = URL.createObjectURL(await r.blob());
+  if (seq !== ttsSeq || !ttsOn) { URL.revokeObjectURL(url); return true; }
+  ttsAudio = new Audio(url);
+  ttsAudio.onended = () => URL.revokeObjectURL(url);
+  await ttsAudio.play();
+  return true;
 }
 async function speak(text) {
   if (!ttsOn || !text) return;
   stopSpeak();
   const seq = ttsSeq;
-  if (ttsMode === "edge" || ttsMode === "piper") {
-    try {
-      const r = await fetch("/api/tts", {method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({text: String(text).slice(0, 1200), mode: ttsMode === "piper" ? "offline" : "edge"})});
-      if (!r.ok) throw new Error("tts " + r.status);
-      const url = URL.createObjectURL(await r.blob());
-      if (seq !== ttsSeq || !ttsOn) { URL.revokeObjectURL(url); return; }
-      ttsAudio = new Audio(url);
-      ttsAudio.onended = () => URL.revokeObjectURL(url);
-      await ttsAudio.play();
-      return;
-    } catch (e) { /* 联网合成失败,回落离线老道士音色 */ }
+  const pick = pickTaoistVoice();
+  if (pick.gender === "male") { speakBrowser(text, true, pick); return; }
+  // 无确认男声:离线 Piper 降调优先,其次云健男声(联网,保证男声),
+  // 全失败才用未标注/女声大幅压低兜底——默认听感绝不是女声。
+  for (const mode of ["offline", "edge"]) {
+    try { await speakViaServer(text, mode, seq); return; }
+    catch (e) { /* 继续下一档回落 */ }
     if (seq !== ttsSeq || !ttsOn) return;
   }
-  speakBrowser(text, ttsMode !== "default");
+  speakBrowser(text, true, pick);
 }
 $("ttsToggle").addEventListener("click", () => {
   ttsOn = !ttsOn; localStorage.setItem("qidizhe-tts", ttsOn ? "on" : "off");
   if (!ttsOn) stopSpeak();
   ttsLabel(); if (ttsOn) speak("客官，老道在此。");
 });
-$("ttsVoiceMode").addEventListener("change", e => {
-  ttsMode = e.target.value;
-  localStorage.setItem("qidizhe-tts-mode", ttsMode);
-  ttsLabel(); if (ttsOn) speak("客官，老道在此。");
-});
 $("ttsStop").addEventListener("click", stopSpeak);
+$("ttsPreview").addEventListener("click", () => {
+  if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
+  speak("客官，坐。老道这把嗓子，阅尽沧桑。您听听，可还像样？");
+});
 if (TTS_OK) speechSynthesis.onvoiceschanged = ttsLabel;
 ttsLabel();
 
@@ -201,8 +248,9 @@ async function animateThrow(coins) {
   els.forEach(el => el.style.opacity = "0");
   shadows.forEach(sh => sh.style.opacity = "0");
   await sleep(620);                       // 摇壳
+  // 倾倒后龟甲退到左侧缩小(T-012.21),铜钱路径与落桌区完整露出,不再被壳挡住
   shell.classList.remove("shaking"); shell.classList.add("pouring");
-  await sleep(180);                       // 倾倒
+  await sleep(300);                       // 等龟甲退开再抛币
   const jobs = els.map((el, i) => {
     const back = coins[i] === "阳";
     const turns = 3 + i;                  // 整圈数,落定面由 back 决定
@@ -216,8 +264,8 @@ async function animateThrow(coins) {
       {transform: `rotateY(${endY}deg) rotateX(360deg)`}],
       {duration: 780, delay: i * 110, easing: "cubic-bezier(.25,.6,.35,1)", fill: "forwards"});
     const flight = el.animate([
-      {transform: `translate(${-dx * 2}px,-118px) rotate(${-rot * 2}deg) scale(.82)`, opacity: 0},
-      {transform: `translate(${dx * .4}px,-132px) rotate(${rot}deg) scale(1.04)`, opacity: 1, offset: .38},
+      {transform: `translate(${-128 - dx}px,-92px) rotate(${-rot * 2}deg) scale(.78)`, opacity: 0},
+      {transform: `translate(${-52 + dx * .4}px,-126px) rotate(${rot}deg) scale(1.04)`, opacity: 1, offset: .34},
       {transform: `translate(${dx}px,${dy + 5}px) rotate(${rot * .4}deg) scale(1)`, offset: .72},
       {transform: `translate(${dx}px,${dy - 11}px) rotate(${rot * .2}deg)`, offset: .85},
       {transform: `translate(${dx}px,${dy + 2}px) rotate(${rot * .12}deg)`, offset: .94},
@@ -233,8 +281,8 @@ async function animateThrow(coins) {
     return flight.finished.catch(() => {});
   });
   await Promise.all(jobs);
-  shell.classList.remove("pouring");
-  await sleep(140);                       // 落定停顿,看清正反
+  // 龟甲留在左侧不回中间,落定三币完整可见;下一投开始时才回位摇晃
+  await sleep(160);                       // 落定停顿,看清正反
 }
 function miniYaoHtml(lines, moving) {
   return [...lines].map((b, i) => ({b, i})).reverse().map(({b, i}) =>
@@ -334,7 +382,7 @@ async function cast() {
     if (ai.status === "ok") {
       speak(ai.text);
       $("speakBtn").addEventListener("click", () => {
-        if (!TTS_OK && !["edge","piper"].includes(ttsMode)) { $("speakBtn").textContent = "此浏览器不支持朗读"; return; }
+        if (!TTS_OK) { /* 无浏览器语音时走服务端男声,仍可朗读 */ }
         if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
         speak(ai.text);
       });

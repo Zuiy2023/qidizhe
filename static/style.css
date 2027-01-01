@@ -29,29 +29,25 @@ text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .coin-stage{position:absolute;left:0;right:0;bottom:5%;display:flex;align-items:flex-end;
 justify-content:center;gap:18px;pointer-events:none}
 .toss-zone{position:relative;display:flex;flex-direction:column;align-items:center}
-.shell{width:92px;height:64px;margin-bottom:-16px;position:relative;z-index:3;opacity:0;
-background:radial-gradient(ellipse at 50% 32%,#9a7b4f 0,#6d5433 46%,#46351e 78%,#2e2113 100%);
-border-radius:50% 50% 46% 46%/72% 72% 30% 30%;
-box-shadow:inset 0 -10px 18px rgba(0,0,0,.55),inset 0 6px 10px rgba(255,230,180,.25),0 8px 16px rgba(0,0,0,.5);
-transition:opacity .25s}
-.shell i{position:absolute;inset:9px 14px;border:2px solid rgba(46,33,19,.65);border-radius:50%;
-background:repeating-linear-gradient(58deg,transparent 0 13px,rgba(46,33,19,.4) 13px 15px),
-repeating-linear-gradient(-58deg,transparent 0 13px,rgba(46,33,19,.4) 13px 15px)}
+/* 写实龟甲图(T-012.21 生成图抠图):摇晃时居中,倾倒后退到左侧缩小淡出,不挡投币路径与落桌区 */
+.shell{width:138px;height:auto;margin-bottom:-30px;position:relative;z-index:1;opacity:0;
+filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));pointer-events:none;user-select:none;
+transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
 .shell.shaking{opacity:1;animation:shellShake .16s ease-in-out infinite alternate}
-.shell.pouring{opacity:1;transform:rotate(-38deg) translate(-16px,6px);transition:transform .22s ease-in,opacity .3s .55s}
-@keyframes shellShake{from{transform:rotate(-7deg) translateX(-3px)}to{transform:rotate(7deg) translateX(3px)}}
-.coins{display:flex;gap:14px;min-width:212px;justify-content:center;perspective:640px;z-index:2}
+.shell.pouring{opacity:.94;transform:translate(-152px,-12px) rotate(-28deg) scale(.62)}
+@keyframes shellShake{from{transform:rotate(-6deg) translate(-3px,0)}to{transform:rotate(6deg) translate(3px,-3px)}}
+.coins{display:flex;gap:14px;min-width:212px;justify-content:center;perspective:640px;z-index:3;position:relative}
 .coin3d{width:60px;height:60px;flex:none;display:inline-block;position:relative;
 filter:drop-shadow(0 7px 7px rgba(0,0,0,.45));will-change:transform}
 .coin-inner{position:absolute;inset:0;transform-style:preserve-3d;display:block}
 .coin-side{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;
 backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none}
 .coin-side-back{transform:rotateY(180deg)}
-.coin-shadows{display:flex;gap:14px;min-width:212px;justify-content:center;margin-top:3px}
+.coin-shadows{display:flex;gap:14px;min-width:212px;justify-content:center;margin-top:3px;position:relative;z-index:2}
 .coin-shadows i{width:56px;height:11px;border-radius:50%;flex:none;opacity:0;
 background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%)}
 .yao-build{display:flex;flex-direction:column-reverse;gap:5px;width:92px;flex:none;
-background:rgba(46,36,25,.55);border-radius:10px;padding:9px 10px;min-height:104px;justify-content:flex-start}
+background:rgba(46,36,25,.55);border-radius:10px;padding:9px 10px;align-self:flex-end;justify-content:flex-start}
 .yao-build:empty{display:none}
 .yao-line{display:flex;gap:8px;animation:yaoIn .4s ease-out both}
 .yao-line i{flex:1;height:9px;background:#f3e5c3;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.4)}
@@ -76,11 +72,8 @@ button.nav-item[aria-expanded="true"]{border-color:#ffd98a;box-shadow:0 0 14px r
 text-shadow:0 1px 5px #000;line-height:1.2}
 /* 语音交互 */
 .voice-bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0 0}
-.voice-bar button{padding:8px 16px;font-size:14px;min-height:40px;background:rgba(90,58,26,.9);
+.voice-bar button{padding:8px 12px;font-size:14px;min-height:40px;white-space:nowrap;background:rgba(90,58,26,.9);
 border:1px solid rgba(255,217,138,.6)}
-.voice-pick{display:flex;gap:6px;align-items:center;color:#fff3d9;font-size:14px;
-background:rgba(90,58,26,.9);border:1px solid rgba(255,217,138,.6);border-radius:8px;padding:4px 8px 4px 14px;min-height:40px}
-.voice-pick select{font-size:14px;min-height:32px;border-radius:6px;border:0;padding:2px 6px;color:#5b3a1a;background:#fff3d9}
 .voice-note{text-align:center;color:#e8d5ae;margin:6px 0 0}
 #micBtn.listening{background:#a83226;animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,87,76,.55)}50%{box-shadow:0 0 0 10px rgba(226,87,76,0)}}
@@ -113,7 +106,7 @@ box-shadow:0 4px 16px rgba(0,0,0,.35);line-height:1.8;overflow-wrap:break-word;b
 .simp{color:#555}.ai{white-space:pre-wrap}
 footer{color:#d8c9a8;font-size:13px;margin-top:28px;line-height:1.8}
 @media(max-width:520px){h1{font-size:22px}.opening{font-size:12.5px;line-height:1.6}
-.coin3d{width:46px;height:46px}.coins,.coin-shadows{min-width:160px;gap:9px}.coin-shadows i{width:42px}.shell{width:72px;height:50px}.yao-build{width:70px}button{flex:1}
+.coin3d{width:46px;height:46px}.coins,.coin-shadows{min-width:160px;gap:9px}.coin-shadows i{width:42px}.shell{width:104px;margin-bottom:-22px}.shell.pouring{transform:translate(-110px,-8px) rotate(-28deg) scale(.6)}.yao-build{width:70px}button{flex:1}
 .hex-nav{gap:10px;bottom:12%}button.nav-item{flex:none;padding:7px 8px 4px}
 .nav-coins .coin3d{width:28px;height:28px}
 .mini-yao{width:48px;min-height:52px}.nav-coins{min-height:52px}.nav-label{font-size:14px}
