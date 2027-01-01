@@ -42,7 +42,7 @@
   <div class="voice-bar">
     <button type="button" id="ttsToggle" aria-pressed="true">语音播报:开</button>
     <button type="button" id="ttsPreview">试听老道士</button>
-    <button type="button" id="ttsStop">停止朗读</button>
+    <button type="button" id="ttsStop" hidden>⏹ 停止播报</button>
   </div>
   <p class="meta voice-note" id="ttsVoiceNote">老道士音色:低沉苍老、慢速停顿,离线优先,确保男声。</p>
   <section id="panel" hidden>
@@ -50,8 +50,9 @@
     <input id="question" maxlength="200" placeholder="说出您心中疑惑">
     <p class="meta" id="charMeta">字数参与梅花起卦:共 0 字(只计汉字与字母数字)</p>
     <p class="meta" id="voiceStatus" aria-live="polite"></p>
-    <p class="meta">可打字,也可点「语音提问」直接跟老道士说话,说完自动起卦。语音识别由浏览器自带服务完成(部分浏览器会把语音发到其厂商服务器转文字),介意请用文字输入;识别结果只填入上方输入框参与起卦。综合分析默认由本地小模型离线完成;仅当配置了外部 AI key 时问题文本才会外发。请勿说个人信息。历史记录默认不保存问题。</p>
-    <div class="btns"><button type="button" id="micBtn">语音提问</button><button id="castBtn">投币问卦</button></div>
+    <p id="voiceCaption" class="voice-caption" aria-live="polite" hidden></p>
+    <p class="meta">可打字,也可点大按钮「语音提问」直接跟老道士说话:实时出字幕,说完自动起卦;播报中点任意处可打断,结论只朗读精华。语音识别由浏览器自带服务完成(部分浏览器会把语音发到其厂商服务器转文字),介意请用文字输入;识别结果只填入上方输入框参与起卦。综合分析默认由本地小模型离线完成;仅当配置了外部 AI key 时问题文本才会外发。请勿说个人信息。历史记录默认不保存问题。</p>
+    <div class="btns voice-btns"><button type="button" id="micBtn" aria-pressed="false">🎙 语音提问</button><button id="castBtn">投币问卦</button></div>
   </section>
   <section id="stage"></section>
   <section id="result"></section>

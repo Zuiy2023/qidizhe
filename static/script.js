@@ -2,18 +2,53 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c =>
   ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const OPENING = "这位客官，尘世纷扰，您是否对前路满心疑惑？我这双阅尽沧桑的眼，能看穿表象，为您揭开命运的神秘面纱。我，以天地为卦，以阴阳为墨，解你心中迷茫，且看这命运罗盘如何转动。";
-const ASK = "请说出您心中疑惑";
+const OPENING = "客官，请坐。心里有什么事，尽管问老道。";  // T-012.22 短开场白,语音10秒内
+const ASK = "说说，您想问什么？";
 const countChars = q => [...q].filter(c => /[\p{L}\p{N}]/u.test(c)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// T-012.22 结论播报只读精华:结论档位+行动建议+避忌,不全篇朗读
+function essenceOf(ai) {
+  if (!ai) return "";
+  if (ai.band || ai.advice || ai.short_term) {
+    const bits = [`客官，这一卦属${ai.band || "胶着"}。`];
+    if (ai.short_term || ai.advice) bits.push(`老道的建议是：${ai.short_term || ai.advice}。`);
+    if (ai.caution) bits.push(`避忌一句：${ai.caution}。`);
+    bits.push("细的都在页面上，您慢慢看。");
+    return bits.join("");
+  }
+  const m = String(ai.text || "").match(/【最后结论】([\s\S]*)$/);
+  return (m ? m[1] : String(ai.text || "")).slice(0, 220);
+}
 // ===== 语音交互(T-012.17 识别+播报;T-012.18 老道士音色) =====
 // 只有一种老道士音色(T-012.21 用户定):低沉苍老、慢速停顿。离线优先——
 // 本机确认男声压低放慢 → 开源 Piper 离线降调 → 云健男声(联网)→ 未标注/女声大幅压低兜底。
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const TTS_OK = "speechSynthesis" in window;
 let ttsOn = localStorage.getItem("qidizhe-tts") !== "off";
-let ttsAudio = null, ttsSeq = 0;
+let ttsAudio = null, ttsSeq = 0, speakStartedAt = 0;
+// T-012.22 语音状态机:idle/listening/recognizing/speaking,按钮与状态文案同步
+let voiceState = "idle";
+function setVoiceState(state, msg) {
+  voiceState = state;
+  document.body.dataset.voiceState = state;
+  const mic = $("micBtn"), stop = $("ttsStop");
+  if (mic) {
+    mic.classList.toggle("listening", state === "listening");
+    mic.classList.toggle("recognizing", state === "recognizing");
+    mic.textContent = state === "listening" ? "● 聆听中…点此说完"
+      : state === "recognizing" ? "识别中…"
+      : state === "speaking" ? "语音提问" : mic.dataset.label || "🎙 语音提问";
+    mic.disabled = state === "recognizing";
+    mic.setAttribute("aria-pressed", String(state === "listening"));
+  }
+  if (stop) { stop.hidden = state !== "speaking"; stop.textContent = "⏹ 停止播报"; }
+  if (msg != null) voiceStatus(msg);
+}
+function voiceCaption(text) {
+  const c = $("voiceCaption"); if (!c) return;
+  c.textContent = text || ""; c.hidden = !text;
+}
 // 男声/女声名单(T-012.21):微软云系男声/晓系女声、Windows 康康/慧慧瑶瑶、
 // Apple 李牧/玉树男声与婷婷/美佳/善怡女声、港台云哲/曉臻等。先判女声再判男声,
 // 避免 "female" 含 "male" 误判;旧逻辑在本机只有女声时也会选女声,是女声播报的根源。
@@ -76,7 +111,14 @@ function stopSpeak() {
   ttsSeq++;
   if (ttsAudio) { ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio = null; }
   if (TTS_OK) speechSynthesis.cancel();
+  if (voiceState === "speaking") setVoiceState("idle", "");
 }
+// T-012.22 播报可随时打断:播报中点页面任意处(启动后600ms内与播报按钮除外)即停
+document.addEventListener("click", e => {
+  if (voiceState !== "speaking" || Date.now() - speakStartedAt < 600) return;
+  if (e.target.closest("#ttsPreview,#speakBtn,#ttsToggle,#taoist")) return;
+  stopSpeak(); voiceStatus("已停止播报。");
+}, true);
 // 老年男声调参(参考公开声学特征):基频低、语速0.8~0.9、句间停顿300~500ms、
 // 气声/沙哑靠降调与慢速模拟。确认男声 pitch0.72/rate0.82;未标注 pitch0.5;
 // 女声仅作全链失败的最后兜底 pitch0.32,确保听感不是女声。
@@ -91,18 +133,19 @@ function speakBrowser(text, taoist, pick) {
     : {voice: speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang)), gender: "unknown"};
   const voice = chosen.voice ||
     speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
-  if (!voice && !parts.length) return false;
+  if (!voice || !parts.length) return false;
   const params = taoist ? (TAOIST_PARAMS[chosen.gender] || TAOIST_PARAMS.unknown)
     : {rate: 1, pitch: 1};
   let i = 0;
   const next = () => {
-    if (seq !== ttsSeq || i >= parts.length) return;
+    if (seq !== ttsSeq) return;
+    if (i >= parts.length) { if (voiceState === "speaking") setVoiceState("idle", ""); return; }
     const part = parts[i++].trim();
     const u = new SpeechSynthesisUtterance(part);
     u.lang = "zh-CN"; u.rate = params.rate; u.pitch = params.pitch;
     if (voice) u.voice = voice;
     u.onend = u.onerror = () => {
-      const pause = /[。！？]$/.test(part) ? 380 : /[；：]$/.test(part) ? 260 : 160;
+      const pause = /[。！？]$/.test(part) ? 300 : /[；：]$/.test(part) ? 200 : 90;  // T-012.22 停顿更自然
       setTimeout(next, taoist ? pause : 60);
     };
     speechSynthesis.speak(u);
@@ -118,13 +161,15 @@ async function speakViaServer(text, mode, seq) {
   const url = URL.createObjectURL(await r.blob());
   if (seq !== ttsSeq || !ttsOn) { URL.revokeObjectURL(url); return true; }
   ttsAudio = new Audio(url);
-  ttsAudio.onended = () => URL.revokeObjectURL(url);
+  ttsAudio.onended = () => { URL.revokeObjectURL(url); if (voiceState === "speaking") setVoiceState("idle", ""); };
   await ttsAudio.play();
   return true;
 }
 async function speak(text) {
   if (!ttsOn || !text) return;
   stopSpeak();
+  speakStartedAt = Date.now();
+  setVoiceState("speaking", "老道士播报中…点任意处可打断。");
   const seq = ttsSeq;
   const pick = pickTaoistVoice();
   if (pick.gender === "male") { speakBrowser(text, true, pick); return; }
@@ -135,7 +180,7 @@ async function speak(text) {
     catch (e) { /* 继续下一档回落 */ }
     if (seq !== ttsSeq || !ttsOn) return;
   }
-  speakBrowser(text, true, pick);
+  if (!speakBrowser(text, true, pick)) setVoiceState("idle", "");
 }
 $("ttsToggle").addEventListener("click", () => {
   ttsOn = !ttsOn; localStorage.setItem("qidizhe-tts", ttsOn ? "on" : "off");
@@ -145,49 +190,66 @@ $("ttsToggle").addEventListener("click", () => {
 $("ttsStop").addEventListener("click", stopSpeak);
 $("ttsPreview").addEventListener("click", () => {
   if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
-  speak("客官，坐。老道这把嗓子，阅尽沧桑。您听听，可还像样？");
+  speak("客官，请坐。心里有什么事，尽管问老道。");
 });
 if (TTS_OK) speechSynthesis.onvoiceschanged = ttsLabel;
 ttsLabel();
 
-let recog = null, listening = false;
+let recog = null, listening = false, silenceTimer = null;
 function voiceStatus(msg) { $("voiceStatus").textContent = msg; }
 function stopListening() {
-  listening = false;
-  $("micBtn").classList.remove("listening");
-  $("micBtn").textContent = "语音提问";
+  listening = false; clearTimeout(silenceTimer);
+  if (voiceState === "listening" || voiceState === "recognizing") setVoiceState("idle");
+}
+function micRetry(msg) {  // 识别失败:明确重试引导,按钮变「再说一次」
+  stopListening(); voiceCaption("");
+  $("micBtn").dataset.label = "🎙 再说一次";
+  setVoiceState("idle", msg + " 点「再说一次」重试，或直接打字。");
+  $("question").focus();
 }
 $("micBtn").addEventListener("click", () => {
   if (!SR) { voiceStatus("此浏览器不支持语音识别,请打字提问(Chrome/Edge 支持较好)。"); $("question").focus(); return; }
-  if (listening) { recog && recog.stop(); return; }
+  if (listening) { setVoiceState("recognizing", "识别中…"); recog && recog.stop(); return; }
   stopSpeak();
+  $("micBtn").dataset.label = "🎙 语音提问";
+  setVoiceState("listening", "正在启动麦克风…");  // 立即反馈,启动快
+  voiceCaption("…");
   recog = new SR();
   recog.lang = "zh-CN"; recog.interimResults = true; recog.maxAlternatives = 1;
-  let finalText = "";
-  recog.onstart = () => { listening = true; $("micBtn").classList.add("listening");
-    $("micBtn").textContent = "正在听…点此结束"; voiceStatus("老道士侧耳听着,请说话…"); };
+  recog.continuous = false;
+  let finalText = "", heard = false;
+  const armSilence = () => { clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => { if (listening && !heard) recog.stop(); }, 6000); };
+  recog.onstart = () => { listening = true;
+    setVoiceState("listening", "● 聆听中，请说话…说完停顿即可，或点按钮结束。"); armSilence(); };
   recog.onresult = e => {
+    heard = true; armSilence();
     let interim = "";
+    finalText = "";
     for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
     const text = (finalText + interim).trim();
-    if (text) { $("question").value = text.slice(0, 200);
+    if (text) { voiceCaption(text);  // 实时字幕
+      $("question").value = text.slice(0, 200);
       $("question").dispatchEvent(new Event("input")); }
   };
   recog.onerror = e => {
-    stopListening();
-    voiceStatus(e.error === "not-allowed" || e.error === "service-not-allowed"
-      ? "麦克风权限被拒,请在浏览器地址栏允许麦克风,或打字提问。"
-      : e.error === "no-speech" ? "没听清,请再说一遍,或打字提问。"
-      : e.error === "network" ? "语音识别服务连不上(需联网),请打字提问。"
-      : "语音识别出错,请重试或打字提问。");
+    if (e.error === "aborted") { stopListening(); return; }
+    micRetry(e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "麦克风权限被拒,请在浏览器设置里允许麦克风。"
+      : e.error === "no-speech" ? "没听清，刚才太安静了。"
+      : e.error === "network" ? "语音识别服务连不上(需联网)。"
+      : "语音识别出错。");
   };
   recog.onend = () => {
-    const wasListening = listening; stopListening();
-    const q = finalText.trim();
-    if (q && countChars(q) > 0) { voiceStatus(`听清了:「${q}」,这就起卦。`); cast(); }
-    else if (wasListening && !$("voiceStatus").textContent.includes("权限")) voiceStatus("没听清,请再说一遍,或打字提问。");
+    const q = finalText.trim(), was = listening;
+    clearTimeout(silenceTimer); listening = false;
+    if (q && countChars(q) > 0) {
+      voiceCaption(q);
+      setVoiceState("recognizing", `听清了：「${q}」正在起卦，请稍候…`);
+      cast().finally(() => { voiceCaption(""); if (voiceState === "recognizing") setVoiceState("idle", ""); });
+    } else if (was && voiceState !== "idle") micRetry("没听清。");
   };
-  try { recog.start(); } catch (e) { stopListening(); voiceStatus("语音识别启动失败,请打字提问。"); }
+  try { recog.start(); } catch (e) { micRetry("语音识别启动失败。"); }
 });
 
 let openingDone = false;
@@ -198,12 +260,12 @@ async function openScene() {
   $("bubble").hidden = false;
   $("taoist").classList.add("speaking");
   speak(OPENING + ASK);
-  const o = $("opening"); o.textContent = "";
-  for (const ch of OPENING) { o.textContent += ch; await sleep(28); }
-  $("taoist").classList.remove("speaking");
   $("ask").textContent = ASK;
-  $("panel").hidden = false;
-  if (!SR) voiceStatus("提示:此浏览器不支持语音识别,可打字提问;语音播报仍可用。");
+  $("panel").hidden = false;  // T-012.22 面板立即可用,不等开场白播完
+  const o = $("opening"); o.textContent = "";
+  for (const ch of OPENING) { o.textContent += ch; await sleep(45); }
+  $("taoist").classList.remove("speaking");
+  if (!SR && voiceState !== "speaking") voiceStatus("提示:此浏览器不支持语音识别,可打字提问;语音播报仍可用。");
   $("panel").scrollIntoView({behavior: "smooth", block: "nearest"});
   $("question").focus();
 }
@@ -324,7 +386,7 @@ function hexCard(title, d, extra) {
 async function cast() {
   const q = $("question").value.trim();
   if (!q || countChars(q) === 0) { $("charMeta").textContent = "请先说出您心中疑惑(至少一个汉字或字母数字)"; return; }
-  $("castBtn").disabled = true;
+  $("castBtn").disabled = true; voiceStatus("老道士摇卦中，请稍候…");
   $("stage").innerHTML = ""; $("result").innerHTML = ""; $("againBtn").hidden = true;
   try {
     const resp = await fetch("/api/cast", {method: "POST", headers: {"Content-Type": "application/json"},
@@ -377,14 +439,14 @@ async function cast() {
     $("result").innerHTML += ai.status === "ok"
       ? `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p class="ai">${esc(ai.text)}</p>
          <p class="meta">模型:${esc(ai.model)}${ai.band ? ` · 综合:${esc(ai.band)}(${ai.score}/10,两卦一致度${esc(ai.agreement)})` : ""};只综合不改卦。仅供娱乐参考。</p>
-         <div class="btns"><button type="button" id="speakBtn">朗读结论</button></div></div>`
+         <div class="btns"><button type="button" id="speakBtn">朗读结论精华</button></div></div>`
       : `<div class="card conclusion"><h2>③ AI 综合 · 最后结论</h2><p>${esc(ai.message)}</p></div>`;
     if (ai.status === "ok") {
-      speak(ai.text);
+      speak(essenceOf(ai));  // 只读精华段
       $("speakBtn").addEventListener("click", () => {
         if (!TTS_OK) { /* 无浏览器语音时走服务端男声,仍可朗读 */ }
         if (!ttsOn) { ttsOn = true; localStorage.setItem("qidizhe-tts", "on"); ttsLabel(); }
-        speak(ai.text);
+        speak(essenceOf(ai));
       });
     }
     // 反馈进化入口(T-019):一局一次,只调综合权重,不存问题原文

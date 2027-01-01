@@ -6,7 +6,7 @@ client = A.app.test_client()
 
 def test_health_and_index():
     h = client.get("/api/health").json
-    assert h["hexagrams"] == 64 and h["opening"].startswith("这位客官")
+    assert h["hexagrams"] == 64 and h["opening"].startswith("客官，请坐")
     assert client.get("/").status_code == 200
     assert client.get("/static/script.js").status_code == 200
     assert client.get("/static/../app.py").status_code in (404, 308)

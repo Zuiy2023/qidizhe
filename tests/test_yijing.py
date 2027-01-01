@@ -108,6 +108,6 @@ def test_cast_game_fact_sheet():
     assert f["coin"]["quci"] and f["plum"]["relation"] == "体生用"
 
 def test_opening_verbatim():
-    assert Y.OPENING.startswith("这位客官，尘世纷扰")
-    assert Y.OPENING.endswith("且看这命运罗盘如何转动。")
-    assert Y.OPENING_ASK == "请说出您心中疑惑"
+    assert Y.OPENING == "客官，请坐。心里有什么事，尽管问老道。"  # T-012.22 短开场白
+    assert len(Y.OPENING) <= 20
+    assert Y.OPENING_ASK == "说说，您想问什么？"
