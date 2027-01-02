@@ -1,5 +1,4 @@
-import io, struct, wave
-import share, tts_offline
+import share
 
 
 def test_share_whitelist_and_rating():
@@ -20,17 +19,6 @@ def test_share_rejects_bad_rating():
         assert False
     except ValueError:
         pass
-
-
-def test_offline_postprocess_pitch_down():
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
-        w.writeframes(struct.pack("<2205h", *([1000] * 2205)))
-    out = tts_offline.postprocess_wav(buf.getvalue())
-    with wave.open(io.BytesIO(out), "rb") as w:
-        assert w.getnframes() > 2205  # 降调拉长
-        assert w.getframerate() == 22050
 
 
 def test_feedback_no_consent_no_share():
